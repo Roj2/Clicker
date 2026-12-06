@@ -203,15 +203,26 @@ def test_audit_paging_and_kind(env):
     assert env.client.get("/api/audit", headers=h, params={"limit": 500}).status_code == 422
 
 
+def test_revoke_needs_the_right_pin(env):
+    h = env.pair()
+    me = env.client.get("/api/devices", headers=h).json()["items"][0]["id"]
+    assert env.client.post(f"/api/devices/{me}/revoke", headers=h, json={}).status_code == 422
+    r = env.client.post(f"/api/devices/{me}/revoke", headers=h, json={"pin": "000000"})
+    assert r.status_code == 401 and r.json()["error"] == "pin_invalid"
+    assert env.client.get("/api/status", headers=h).status_code == 200
+    top = env.audit(h)[0]
+    assert (top["action"], top["detail"]) == ("pin_failed", "device_revoke")
+
+
 def test_revoke_device_then_its_token_401(env):
     h1 = env.pair("Phone")
     h2 = env.pair("Laptop")
     devices = env.client.get("/api/devices", headers=h1).json()["items"]
     assert [(d["name"], d["current"]) for d in devices] == [("Phone", True), ("Laptop", False)]
     laptop = devices[1]["id"]
-    assert env.client.delete(f"/api/devices/{laptop}", headers=h1).status_code == 200
+    assert env.client.post(f"/api/devices/{laptop}/revoke", headers=h1, json={"pin": "123456"}).status_code == 200
     assert env.client.get("/api/status", headers=h2).status_code == 401
-    assert env.client.delete(f"/api/devices/{laptop}", headers=h1).status_code == 404
+    assert env.client.post(f"/api/devices/{laptop}/revoke", headers=h1, json={"pin": "123456"}).status_code == 404
     top = env.audit(h1)[0]
     assert (top["action"], top["detail"]) == ("device_revoked", "Laptop")
 

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, getToken, setToken } from '../../lib/api'
+import { api, ApiError, getToken, setToken } from '../../lib/api'
 import { SessionProvider } from '../../lib/session'
 import { ThemeProvider } from '../../lib/theme'
 import { SettingsScreen } from './SettingsScreen'
@@ -12,6 +12,8 @@ function renderSettings() {
     <ThemeProvider><SessionProvider><MemoryRouter><SettingsScreen /></MemoryRouter></SessionProvider></ThemeProvider>,
   )
 }
+
+const typePin = () => act(async () => { for (const key of '123456') fireEvent.keyDown(window, { key }) })
 
 const devices = {
   items: [
@@ -36,9 +38,23 @@ describe('SettingsScreen', () => {
     const revoke = vi.spyOn(api, 'revokeDevice').mockResolvedValue({ ok: true })
     renderSettings()
     fireEvent.click(await screen.findByRole('button', { name: 'Unpair this device' }))
-    await act(async () => fireEvent.click(await screen.findByRole('button', { name: 'Unpair' })))
-    await waitFor(() => expect(revoke).toHaveBeenCalledWith('me'))
+    expect(await screen.findByRole('dialog', { name: 'Unpair this device?' })).toBeInTheDocument()
+    expect(revoke).not.toHaveBeenCalled()
+    await typePin()
+    await waitFor(() => expect(revoke).toHaveBeenCalledWith('me', '123456'))
     expect(getToken()).toBeNull()
+  })
+
+  it('a wrong PIN leaves the device paired and the sheet open', async () => {
+    setToken('tok')
+    vi.spyOn(api, 'devices').mockResolvedValue(devices)
+    vi.spyOn(api, 'revokeDevice').mockRejectedValue(new ApiError('pin_invalid', 401, 'Wrong PIN.', { remaining: 4 }))
+    renderSettings()
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Windows PC' }))
+    await screen.findByRole('dialog', { name: 'Remove Windows PC?' })
+    await typePin()
+    expect(await screen.findByText('Wrong PIN. 4 tries left.')).toBeInTheDocument()
+    expect(getToken()).toBe('tok')
   })
 
   it('the appearance control switches theme', async () => {

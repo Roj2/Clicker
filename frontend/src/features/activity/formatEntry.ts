@@ -18,9 +18,13 @@ const ACTIONS: Record<string, { title: string; icon: Icon; security: boolean }> 
   pair_failed: { title: 'Pairing failed', icon: XCircleIcon, security: true },
   device_revoked: { title: 'Device removed', icon: DevicePhoneMobileIcon, security: false },
   pin_changed: { title: 'PIN changed', icon: KeyIcon, security: false },
+  pin_change: { title: 'PIN change', icon: KeyIcon, security: true },
+  device_revoke: { title: 'Device removal', icon: DevicePhoneMobileIcon, security: true },
   access_rejected: { title: 'Blocked request', icon: NoSymbolIcon, security: true },
   service_started: { title: 'Pi service started', icon: ArrowPathIcon, security: false },
 }
+
+const NEEDS_PIN = ['power_press', 'power_hold', 'pin_change', 'device_revoke']
 
 const REASONS: Record<string, string> = {
   cooldown: 'Pressed again too soon',
@@ -30,6 +34,7 @@ const REASONS: Record<string, string> = {
   cli: 'Reset on the Pi',
   pin_locked: 'PIN was locked',
   pin_change: 'While changing the PIN',
+  device_revoke: 'While removing a device',
   power_press: 'At power on',
   power_hold: 'At force off',
 }
@@ -50,7 +55,7 @@ function deviceLabel(e: AuditEntry): string | null {
 export function formatEntry(e: AuditEntry): FormattedEntry {
   const meta = ACTIONS[e.action] ?? { title: e.action, icon: CheckCircleIcon, security: false }
   let title = e.action === 'power_press' && e.detail === 'forced' ? 'Shut down' : meta.title
-  const refused = (e.action === 'power_press' || e.action === 'power_hold') && e.result !== 'ok'
+  const refused = NEEDS_PIN.includes(e.action) && e.result !== 'ok'
   if (refused) title = `${title} — refused`
   const tone: Tone = refused || e.result === 'error' ? 'danger' : meta.security ? 'warn' : e.action === 'service_started' ? 'neutral' : 'ok'
   const source = deviceLabel(e) ?? e.ip

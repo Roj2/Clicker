@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { PinPad } from '../../components/PinPad'
-import { Sheet } from '../../components/Sheet'
-import { ApiError } from '../../lib/api'
+import { ApiError } from '../lib/api'
+import { PinPad } from './PinPad'
+import { Sheet } from './Sheet'
 
 interface Props {
   open: boolean
@@ -9,9 +9,10 @@ interface Props {
   title: string
   description: string
   onSubmit: (pin: string) => Promise<void>
+  connectionLost?: string
 }
 
-export function PinSheet({ open, onOpenChange, title, description, onSubmit }: Props) {
+export function PinSheet({ open, onOpenChange, title, description, onSubmit, connectionLost }: Props) {
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [shake, setShake] = useState(0)
@@ -45,8 +46,8 @@ export function PinSheet({ open, onOpenChange, title, description, onSubmit }: P
         setMessage(`Wrong PIN. ${err.remaining} ${err.remaining === 1 ? 'try' : 'tries'} left.`)
       } else if (err?.code === 'pin_locked') {
         setLockedUntil(Date.now() + (err.retryAfter ?? 900) * 1000)
-      } else if (err && (err.status === 0 || err.status >= 500)) {
-        setMessage('Connection lost. The press may still have gone through, so check your PC’s status before trying again.')
+      } else if (connectionLost && err && (err.status === 0 || err.status >= 500)) {
+        setMessage(connectionLost)
       } else {
         setMessage(err?.message ?? 'Something went wrong.')
       }

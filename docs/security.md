@@ -23,13 +23,14 @@ own if another one fails.
 - The phone trades the code for a random 32-byte device token. The Pi stores only the token's
   SHA-256, so a copy of the database does not contain working tokens.
 - Five wrong codes in a row cancel every open code.
-- Devices can be removed from Settings or with `clicker devices revoke <id>`. Removal takes
-  effect on the next request.
+- Devices can be removed from Settings (needs the PIN) or with `clicker devices revoke <id>`.
+  Removal takes effect on the next request.
 
-## 3. PIN (every power action)
+## 3. PIN (every power action and change)
 
-- A 6-digit PIN, stored with argon2, is required for every press, hold and PIN change.
-- Five wrong PINs lock power actions for 15 minutes. Wrong PINs and the lock are logged.
+- A 6-digit PIN, stored with argon2, is required for every press, hold, PIN change and
+  device removal.
+- Five wrong PINs lock all of these for 15 minutes. Wrong PINs and the lock are logged.
 - The lockout lives in memory: a restart of the service clears it. Restarts are logged as
   `service_started`, so a lockout that ends early is visible in the activity log.
 - Forgotten PIN: `clicker pin reset` on the Pi (needs physical or SSH access).

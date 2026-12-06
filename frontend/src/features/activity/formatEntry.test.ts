@@ -36,6 +36,11 @@ describe('formatEntry', () => {
     expect(f.reason).toBe('Pressed again too soon')
   })
 
+  it('a PIN change or removal tried while locked reads as refused', () => {
+    expect(formatEntry(e({ action: 'pin_change', result: 'locked', detail: 'pin_locked' })).title).toBe('PIN change — refused')
+    expect(formatEntry(e({ action: 'device_revoke', result: 'locked', detail: 'pin_locked' })).title).toBe('Device removal — refused')
+  })
+
   it('a row names the device and the time', () => {
     expect(formatEntry(base)).toMatchObject({ source: 'Pixel 8', time: '14:02' })
   })

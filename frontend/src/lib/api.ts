@@ -106,6 +106,6 @@ export const api = {
     return request<{ items: AuditEntry[]; nextBefore: number | null }>('GET', `/audit?${q}`)
   },
   devices: () => request<{ items: DeviceInfo[] }>('GET', '/devices'),
-  revokeDevice: (id: string) => request<{ ok: true }>('DELETE', `/devices/${encodeURIComponent(id)}`),
+  revokeDevice: (id: string, pin: string) => request<{ ok: true }>('POST', `/devices/${encodeURIComponent(id)}/revoke`, { pin }),
   changePin: (currentPin: string, newPin: string) => request<{ ok: true }>('POST', '/pin', { currentPin, newPin }),
 }

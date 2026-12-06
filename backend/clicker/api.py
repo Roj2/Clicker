@@ -35,6 +35,10 @@ class HoldIn(Strict):
     confirm: bool = False
 
 
+class RevokeIn(Strict):
+    pin: str = Field(max_length=12)
+
+
 class PinIn(Strict):
     currentPin: str = Field(max_length=12)
     newPin: str = Field(max_length=12)
@@ -188,8 +192,9 @@ def devices(request: Request, ctx: DeviceCtx):
     }
 
 
-@router.delete("/devices/{device_id}")
-def revoke(device_id: str, request: Request, ctx: DeviceCtx):
+@router.post("/devices/{device_id}/revoke")
+def revoke(device_id: str, body: RevokeIn, request: Request, ctx: DeviceCtx):
+    _verify_pin(request, ctx, body.pin, "device_revoke")
     auth: Auth = request.app.state.auth
     target = next((d for d in auth.list_devices() if d.id == device_id), None)
     if target is None or not auth.revoke_device(device_id):

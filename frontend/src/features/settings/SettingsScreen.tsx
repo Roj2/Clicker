@@ -2,8 +2,8 @@ import { ChevronRightIcon, DevicePhoneMobileIcon, KeyIcon } from '@heroicons/rea
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { PageTitle } from '../../app/PageTitle'
 import { Button } from '../../components/Button'
+import { PinSheet } from '../../components/PinSheet'
 import { Segmented } from '../../components/Segmented'
-import { Sheet } from '../../components/Sheet'
 import { api, ApiError, type DeviceInfo } from '../../lib/api'
 import { dayLabel, formatTime } from '../../lib/format'
 import { useSession } from '../../lib/session'
@@ -28,6 +28,7 @@ export function SettingsScreen() {
   const [devices, setDevices] = useState<DeviceInfo[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<DeviceInfo | null>(null)
+  const [removeOpen, setRemoveOpen] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -39,17 +40,17 @@ export function SettingsScreen() {
   const me = devices?.find((d) => d.current)
   const others = devices?.filter((d) => !d.current) ?? []
 
-  async function remove() {
+  const askRemove = (device: DeviceInfo) => {
+    setRemoving(device)
+    setRemoveOpen(true)
+  }
+
+  async function remove(pin: string) {
     if (!removing) return
-    try {
-      await api.revokeDevice(removing.id)
-      if (removing.current) return signOut()
-      setRemoving(null)
-      load()
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not remove the device.')
-      setRemoving(null)
-    }
+    await api.revokeDevice(removing.id, pin)
+    if (removing.current) return signOut()
+    setRemoveOpen(false)
+    load()
   }
 
   return (
@@ -67,7 +68,7 @@ export function SettingsScreen() {
           </div>
         </div>
         <div className="border-t border-separator">
-          <button type="button" disabled={!me} onClick={() => me && setRemoving(me)} className="min-h-12 w-full px-4 text-left text-[16px] text-danger disabled:opacity-40">
+          <button type="button" disabled={!me} onClick={() => me && askRemove(me)} className="min-h-12 w-full px-4 text-left text-[16px] text-danger disabled:opacity-40">
             Unpair this device
           </button>
         </div>
@@ -86,7 +87,7 @@ export function SettingsScreen() {
                   <p className="truncate text-[16px] font-medium">{d.name}</p>
                   <p className="text-[13px] text-muted">{d.lastSeenAt ? `Last used ${when(d.lastSeenAt)}` : `Paired ${when(d.createdAt)}`}</p>
                 </div>
-                <Button variant="danger" className="min-h-9 px-3.5 text-[14px]" onClick={() => setRemoving(d)} aria-label={`Remove ${d.name}`}>Remove</Button>
+                <Button variant="danger" className="min-h-9 px-3.5 text-[14px]" onClick={() => askRemove(d)} aria-label={`Remove ${d.name}`}>Remove</Button>
               </li>
             ))}
           </ul>
@@ -115,17 +116,15 @@ export function SettingsScreen() {
         </div>
       </Group>
 
-      <Sheet
-        open={removing !== null}
-        onOpenChange={(o) => !o && setRemoving(null)}
+      <PinSheet
+        open={removeOpen}
+        onOpenChange={setRemoveOpen}
         title={removing?.current ? 'Unpair this device?' : `Remove ${removing?.name ?? ''}?`}
-        description={removing?.current ? 'You will need a new pair code from the Pi to use Clicker here again.' : 'It will stop working right away and need a new pair code.'}
-      >
-        <div className="flex flex-col gap-3">
-          <Button variant="danger" onClick={remove}>{removing?.current ? 'Unpair' : 'Remove'}</Button>
-          <Button variant="secondary" onClick={() => setRemoving(null)}>Cancel</Button>
-        </div>
-      </Sheet>
+        description={removing?.current
+          ? 'You can only pair it again with a code from the Pi, at home. Enter your PIN to unpair.'
+          : 'It will stop working right away and need a new pair code. Enter your PIN to remove it.'}
+        onSubmit={remove}
+      />
 
       <ChangePinSheet open={pinOpen} onOpenChange={setPinOpen} onDone={() => { setPinOpen(false); setNotice('PIN changed.') }} />
     </>

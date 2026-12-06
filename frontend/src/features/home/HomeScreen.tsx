@@ -3,15 +3,17 @@ import { useEffect, useState } from 'react'
 import { PageTitle } from '../../app/PageTitle'
 import { ThemeToggle } from '../../app/ThemeToggle'
 import { Button } from '../../components/Button'
+import { PinSheet } from '../../components/PinSheet'
 import { Sheet } from '../../components/Sheet'
 import { api } from '../../lib/api'
 import { formatSince } from '../../lib/format'
 import { HoldToConfirm } from './HoldToConfirm'
-import { PinSheet } from './PinSheet'
 import { PowerButton, type Visual } from './PowerButton'
 import { RecentList } from './RecentList'
 import { pressNotice, timeoutMessage } from './homeText'
 import { useStatus } from './useStatus'
+
+const CONNECTION_LOST = 'Connection lost. The press may still have gone through, so check your PC’s status before trying again.'
 
 type OpenSheet = null | 'press' | 'force-warn' | 'force-pin'
 
@@ -124,6 +126,7 @@ export function HomeScreen() {
         title={shutDown ? 'Shut down your PC?' : 'Turn on your PC?'}
         description={shutDown ? 'Windows will close your apps and shut down. Enter your PIN.' : 'Enter your PIN to press the power button.'}
         onSubmit={press}
+        connectionLost={CONNECTION_LOST}
       />
 
       <Sheet
@@ -144,6 +147,7 @@ export function HomeScreen() {
         title="Confirm force off"
         description="Enter your PIN to hold the power button for 6 seconds."
         onSubmit={hold}
+        connectionLost={CONNECTION_LOST}
       />
     </>
   )

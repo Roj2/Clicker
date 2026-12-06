@@ -47,7 +47,8 @@ All routes are under `/api`. Everything except `/health` and `/pair` needs
 | `POST /power/press` | `{pin, force?}` | 500 ms press |
 | `POST /power/hold` | `{pin, confirm: true}` | 6 s hold (force off) |
 | `GET /audit` | `before, limit ≤ 100, kind = all/power/security` | `{items, nextBefore}` |
-| `GET /devices` / `DELETE /devices/{id}` | | list / remove a paired device |
+| `GET /devices` | | list the paired devices |
+| `POST /devices/{id}/revoke` | `{pin}` | remove a paired device |
 | `POST /pin` | `{currentPin, newPin}` | change the PIN |
 
 | Error code | HTTP | When |
@@ -67,6 +68,7 @@ All routes are under `/api`. Everything except `/health` and `/pair` needs
 ## Activity log actions
 
 `service_started`, `pair`, `pair_failed`, `power_press`, `power_hold`, `pin_failed`, `pin_locked`,
-`pin_changed`, `device_revoked`, `access_rejected`. Each row records the device, the time (UTC),
+`pin_changed`, `device_revoked`, `access_rejected`, plus `pin_change` and `device_revoke` when tried while
+the PIN is locked. Each row records the device, the time (UTC),
 the IP and country Cloudflare reports, the browser, the result (`ok`, `denied`, `locked`,
 `error`) and a short detail such as `pc_already_on` or `cooldown`.
