@@ -147,7 +147,7 @@ In the Cloudflare dashboard, open **Zero Trust**:
    path left empty so it covers everything.
 3. Give it one policy: action **Allow**, include **Emails**, and only your own address.
 4. Under login methods, turn off "Accept all", select only **One-time PIN**, and turn on instant
-   authentication. The session duration (24 hours here) is how often you log in again.
+   authentication. The session duration (1 month here) is how often you log in again.
 5. Save, then note two values. Neither is a secret:
    - the **AUD tag**, in the application's *Additional settings*
    - your **team domain**, `<team>.cloudflareaccess.com`, in Zero Trust **Settings**

@@ -1,0 +1,141 @@
+/* Same colours as frontend/src/styles/tokens.css. */
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f5;
+  --surface: #ffffff;
+  --text: #111114;
+  --muted: #6e6e76;
+  --accent: #2f6bff;
+  --on: #1f9d55;
+  --danger: #d93a2b;
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--inset-bottom, 0px));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0d;
+    --surface: #17171a;
+    --text: #f4f4f6;
+    --muted: #9a9aa3;
+    --accent: #6b9bff;
+    --on: #34c776;
+    --danger: #ff5a4a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.4 system-ui, Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main {
+  max-width: 28rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + clamp(1.5rem, 9vh, 5rem)) 1.25rem calc(var(--safe-bottom) + 1.5rem);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--on);
+}
+
+.icon svg {
+  width: 32px;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0 auto 0.5rem;
+  max-width: 20rem;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.where {
+  overflow-wrap: anywhere;
+}
+
+form {
+  margin-top: 1.75rem;
+  text-align: left;
+}
+
+label {
+  display: block;
+  padding: 0 4px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input,
+button {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 0 16px;
+  color: var(--text);
+  font: inherit;
+}
+
+input {
+  background: var(--surface);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.problem {
+  max-width: none;
+  min-height: 1.4em;
+  margin: 6px 4px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+button {
+  margin-top: 0.75rem;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+button.secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+button:active {
+  opacity: 0.85;
+}

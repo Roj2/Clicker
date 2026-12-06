@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Clicker</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.636 5.636a9 9 0 1 0 12.728 0M12 3v9" /></svg>
+      </div>
+
+      <section id="connect" hidden>
+        <h1>Connect to Clicker</h1>
+        <p>Enter the address you open Clicker with.</p>
+        <form novalidate>
+          <label for="address">Address</label>
+          <input id="address" name="address" inputmode="url" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="clicker.example.com" aria-describedby="problem" />
+          <p id="problem" class="problem" role="alert"></p>
+          <button type="submit">Connect</button>
+        </form>
+      </section>
+
+      <section id="connecting" hidden>
+        <h1>Connecting…</h1>
+        <p class="where" role="status"></p>
+      </section>
+
+      <section id="offline" hidden>
+        <h1>Can’t reach Clicker</h1>
+        <p role="alert">Check your phone’s internet connection. If it works, your Pi may be off or offline.</p>
+        <p class="where"></p>
+        <button type="button" id="retry">Try again</button>
+        <button type="button" id="change" class="secondary">Change address</button>
+      </section>
+    </main>
+  </body>
+</html>

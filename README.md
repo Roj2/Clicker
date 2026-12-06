@@ -60,7 +60,7 @@ Phone ──HTTPS──▶ Cloudflare Access (email code) ──Tunnel──▶ 
 | Pi hardening (key-only SSH, firewall, auto-updates) | ✅ applied |
 | Relay connected to the PC's power switch | ⏳ next |
 | Cloudflare Tunnel + Access, phone over mobile data | ✅ working |
-| Android app wrapper | ⏳ planned |
+| Android app ([guide](docs/android.md)) | ✅ working, tested on a phone (0.2.0) |
 
 ## Docs
 
@@ -70,6 +70,7 @@ Phone ──HTTPS──▶ Cloudflare Access (email code) ──Tunnel──▶ 
 | [Architecture](docs/architecture.md) | Modules, HTTP API, error codes, activity log actions |
 | [Security](docs/security.md) | Access, pairing, PIN, relay safety, Pi hardening, the PC firewall rule |
 | [Deployment](docs/deployment.md) | One-time Pi setup, the PC firewall rule, hardening, Cloudflare, deploys, on-Pi commands |
+| [Android app](docs/android.md) | Installing, updating, building and releasing the app, and its signing key |
 | [Local development](docs/local-development.md) | Running everything on a PC in simulation, tests, end-to-end QA |
 
 ## Quick start (simulation, no Pi needed)

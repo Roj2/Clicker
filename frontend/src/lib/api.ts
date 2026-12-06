@@ -1,3 +1,5 @@
+import { clearToken, getToken } from './token'
+
 export type PcState = 'on' | 'off' | 'unknown'
 export type AuditKind = 'all' | 'power' | 'security'
 
@@ -44,20 +46,8 @@ export class ApiError extends Error {
   }
 }
 
-const TOKEN_KEY = 'clicker.token'
 export const UNAUTHORIZED_EVENT = 'clicker:unauthorized'
 export const LOGIN_EXPIRED_EVENT = 'clicker:login-expired'
-
-// Phase 2's Android shell replaces these three with a token it holds in secure storage.
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
-}
-export function setToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token)
-}
-export function clearToken(): void {
-  localStorage.removeItem(TOKEN_KEY)
-}
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   // With X-Requested-With, Cloudflare Access answers 401 when its login has expired. Without it,

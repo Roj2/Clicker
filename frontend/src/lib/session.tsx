@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { clearToken, getToken, LOGIN_EXPIRED_EVENT, setToken, UNAUTHORIZED_EVENT } from './api'
+import { LOGIN_EXPIRED_EVENT, UNAUTHORIZED_EVENT } from './api'
+import { clearToken, getToken, setToken } from './token'
 
 interface SessionValue {
   paired: boolean

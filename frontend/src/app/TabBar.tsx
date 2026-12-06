@@ -10,7 +10,7 @@ const tabs = [
 
 export function TabBar() {
   return (
-    <nav aria-label="Main" className="border-t border-separator bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label="Main" className="border-t border-separator bg-surface pb-[var(--safe-bottom)]">
       <ul className="mx-auto grid max-w-md grid-cols-3">
         {tabs.map(({ to, label, icon: Icon, active: ActiveIcon }) => (
           <li key={to}>

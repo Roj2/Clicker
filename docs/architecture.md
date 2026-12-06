@@ -6,7 +6,7 @@ Clicker presses the power button of a PC at home from a phone, anywhere with a s
 Phone (browser / Android app)
    │  HTTPS
    ▼
-Cloudflare  ── Access: email one-time code, 24-hour session
+Cloudflare  ── Access: email one-time code, 1-month session
    │  Tunnel (the Pi connects out; no router ports are opened)
    ▼
 Raspberry Pi 3B

@@ -13,7 +13,7 @@ export function EntrySheet({ entry, open, onOpenChange }: Props) {
   if (!entry) return null
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={formatEntry(entry).title}>
-      <dl className="max-h-[55dvh] overflow-y-auto rounded-lg bg-surface px-4">
+      <dl className="max-h-[55vh] supports-[height:1dvh]:max-h-[55dvh] overflow-y-auto rounded-lg bg-surface px-4">
         {entryDetails(entry).map(({ label, value }) => (
           <div key={label} className="flex gap-4 py-3 [&+&]:border-t [&+&]:border-separator">
             <dt className="w-24 flex-none text-[15px] text-muted">{label}</dt>

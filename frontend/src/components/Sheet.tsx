@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { onBack } from '../lib/back'
 
 interface Props {
   open: boolean
@@ -11,6 +12,15 @@ interface Props {
 
 export function Sheet({ open, onOpenChange, title, description, children }: Props) {
   const opener = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    return onBack(() => {
+      onOpenChange(false)
+      return true
+    })
+  }, [open, onOpenChange])
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -19,7 +29,7 @@ export function Sheet({ open, onOpenChange, title, description, children }: Prop
           // Radix only returns focus to its own Trigger, and these sheets are opened from state.
           onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null }}
           onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus({ preventScroll: true }) }}
-          className="sheet-content fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md rounded-t-[var(--radius-xl)] bg-bg px-5 pt-3 pb-[max(env(safe-area-inset-bottom),1.5rem)] shadow-[var(--sheet-shadow)] outline-none"
+          className="sheet-content fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md rounded-t-[var(--radius-xl)] bg-bg px-5 pt-3 pb-[max(var(--safe-bottom),1.5rem)] shadow-[var(--sheet-shadow)] outline-none"
         >
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-separator" aria-hidden />
           <Dialog.Title className="text-center text-[20px] font-semibold">{title}</Dialog.Title>

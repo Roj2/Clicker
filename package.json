@@ -1,0 +1,15 @@
+{
+  "name": "clicker",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test mobile/ui/*.test.js scripts/*.test.mjs",
+    "bump": "node scripts/bump.mjs",
+    "apk": "bash scripts/build-apk.sh",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

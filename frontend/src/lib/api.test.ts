@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, getToken, LOGIN_EXPIRED_EVENT, setToken, UNAUTHORIZED_EVENT } from './api'
+import { api, ApiError, LOGIN_EXPIRED_EVENT, UNAUTHORIZED_EVENT } from './api'
+import { getToken, setToken } from './token'
 
 function respond(status: number, body: unknown) {
   globalThis.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))

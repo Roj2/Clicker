@@ -6,6 +6,7 @@ import { PinSheet } from '../../components/PinSheet'
 import { Segmented } from '../../components/Segmented'
 import { api, ApiError, type DeviceInfo } from '../../lib/api'
 import { dayLabel, formatTime } from '../../lib/format'
+import { callNative, isNative } from '../../lib/native'
 import { useSession } from '../../lib/session'
 import { useTheme, type ThemeMode } from '../../lib/theme'
 import { ChangePinSheet } from './ChangePinSheet'
@@ -108,6 +109,15 @@ export function SettingsScreen() {
           <Segmented<ThemeMode> size="sm" label="Theme" value={mode} onChange={setMode} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
         </div>
       </Group>
+
+      {isNative() && (
+        <Group title="App" footer="Use this if your Clicker moved to another address.">
+          <button type="button" onClick={() => callNative('changeAddress').catch(() => setError('Could not open the address page.'))} className="flex min-h-12 w-full items-center px-4 text-left">
+            <span className="flex-1 text-[16px]">Change address</span>
+            <ChevronRightIcon className="size-4 text-muted" aria-hidden />
+          </button>
+        </Group>
+      )}
 
       <Group title="About">
         <div className="flex items-center justify-between px-4 py-3.5 text-[16px]">

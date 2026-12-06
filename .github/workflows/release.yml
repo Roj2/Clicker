@@ -1,0 +1,84 @@
+name: Release
+
+# Builds the Android APK and publishes it when a version tag is pushed (v0.2.0), or by hand from the
+# Actions page to repeat a failed release. The Pi is not touched: scripts/deploy.sh does that.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build, for example v0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      # Through env, never inline in a script, so the typed tag can't run as a command.
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the tag and the release notes
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          [ "$TAG" = "v$VERSION" ] || { echo "::error::The tag is $TAG but package.json says $VERSION"; exit 1; }
+          node scripts/changelog-section.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
+
+      - name: Check that the signing key is set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Add the repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (docs/android.md)"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          # The default list includes a package that Google removed, which fails the setup.
+          packages: platform-tools
+      - run: sdkmanager "ndk;27.1.12297006" "platforms;android-36" "build-tools;36.0.0"
+      - run: rustup toolchain install stable --profile minimal --target aarch64-linux-android
+      - run: npm ci
+      - run: npm test
+      - run: npm run apk -- --unsigned
+
+      - name: Sign with the permanent key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          mkdir -p apk
+          trap 'rm -f apk/signing.jks apk/signing.password' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > apk/signing.jks
+          printf '%s' "$PASSWORD" > apk/signing.password
+          bash scripts/sign-apk.sh \
+            mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk \
+            apk/Clicker-arm64.apk
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "Clicker $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release upload "$TAG" apk/Clicker-arm64.apk --clobber

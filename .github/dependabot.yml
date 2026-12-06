@@ -10,6 +10,14 @@ updates:
     schedule: { interval: monthly }
     groups:
       web: { update-types: [minor, patch] }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: cargo
+    directory: /mobile/src-tauri
+    schedule: { interval: monthly }
+    groups:
+      app: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

@@ -7,7 +7,7 @@ own if another one fails.
 
 - The public hostname (e.g. `clicker.example.com`) is a Cloudflare Access application. Only the owner's email can sign in,
   using a one-time code sent by email. The session lasts as long as the
-  application is set to allow (24 hours here).
+  application is set to allow (1 month here).
 - The Pi is reached through a Cloudflare Tunnel that the Pi opens itself. No router port is
   forwarded, so the Pi cannot be found by scanning the internet.
 - The tunnel token is readable by root only, and `cloudflared` runs as a throwaway user with no
@@ -59,11 +59,20 @@ through the API and is kept for one year (at most 50,000 entries).
   a tap, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
 - The device token is sent as an `Authorization: Bearer` header, never in a URL or a cookie.
   Header tokens cannot be sent by another website on the user's behalf (no cross-site request
-  forgery). In the browser the token lives in `localStorage`; the Android app (phase 2) keeps it
-  in the phone's secure storage and hands it to the page. A cookie was considered and not used:
-  it would need CSRF protection, and WebView cookie storage is the same volatile layer the
-  Android app is built to avoid. A stolen token alone still cannot press the button: Cloudflare
-  Access and the PIN are separate layers. This is an overridable default.
+  forgery). In the browser the token lives in `localStorage`; the Android app
+  keeps it in secure storage (below). A stolen token alone still cannot press the button: Cloudflare
+  Access and the PIN are separate layers.
+
+## Android app
+
+- The pairing token is encrypted with a key held in the phone's Keystore, which other apps can't read
+  and which can't be copied off the phone. Backups and phone-to-phone transfer are off.
+- The page reaches that storage through a message channel that exists only on the saved address. The
+  Cloudflare login page and any other site don't have it.
+- Only the saved address and the Cloudflare login can open inside the app, over https.
+- Updates must be signed with the project's permanent key. GitHub holds it as encrypted secrets that
+  only the signing step and the check before it can read.
+- The app adds no way around the rules above: the Pi still checks the login, the pairing and the PIN.
 
 ## The Raspberry Pi itself
 

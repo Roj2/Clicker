@@ -11,3 +11,7 @@ node_modules/
 scripts/deploy.local
 qa/
 docs/qa-results/
+
+apk/
+mobile/src-tauri/target/
+mobile/src-tauri/gen/

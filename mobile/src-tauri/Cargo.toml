@@ -1,0 +1,23 @@
+[package]
+name = "clicker"
+version = "0.2.0"
+description = "Android app for Clicker, a remote power button for a home PC."
+authors = ["Roji"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "clicker_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "s"
+codegen-units = 1

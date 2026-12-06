@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, getToken, setToken } from '../../lib/api'
+import { api, ApiError } from '../../lib/api'
 import { SessionProvider } from '../../lib/session'
 import { ThemeProvider } from '../../lib/theme'
+import { getToken, setToken } from '../../lib/token'
+import { fakeNative } from '../../test/fakeNative'
 import { SettingsScreen } from './SettingsScreen'
 
 function renderSettings() {
@@ -55,6 +57,28 @@ describe('SettingsScreen', () => {
     await typePin()
     expect(await screen.findByText('Wrong PIN. 4 tries left.')).toBeInTheDocument()
     expect(getToken()).toBe('tok')
+  })
+
+  it('offers to change the address only in the app', async () => {
+    vi.spyOn(api, 'devices').mockResolvedValue(devices)
+    const browser = renderSettings()
+    expect(screen.queryByRole('button', { name: 'Change address' })).not.toBeInTheDocument()
+    browser.unmount()
+    const app = fakeNative(() => ({ ok: true }))
+    renderSettings()
+    fireEvent.click(screen.getByRole('button', { name: 'Change address' }))
+    expect(app.sent.map((s) => s.type)).toContain('changeAddress')
+    delete window.clickerApp
+  })
+
+  it('tells the app which theme is showing', async () => {
+    vi.spyOn(api, 'devices').mockResolvedValue(devices)
+    const app = fakeNative(() => ({ ok: true }))
+    renderSettings()
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
+    expect(app.sent.filter((s) => s.type === 'setTheme').at(-1)?.value).toBe('dark')
+    delete window.clickerApp
   })
 
   it('the appearance control switches theme', async () => {

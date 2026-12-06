@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { onBack } from '../lib/back'
 import { useSession } from '../lib/session'
 import { LoginExpired } from './LoginExpired'
 import { TabBar } from './TabBar'
 
 export function AppShell() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const { loginExpired } = useSession()
   const scroller = useRef<HTMLElement>(null)
 
@@ -14,10 +16,16 @@ export function AppShell() {
     if (scroller.current) scroller.current.scrollTop = 0
   }, [pathname])
 
+  useEffect(() => onBack(() => {
+    if (pathname === '/') return false
+    navigate('/')
+    return true
+  }), [pathname, navigate])
+
   if (loginExpired) return <LoginExpired />
 
   return (
-    <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
+    <div className="flex h-full flex-col pt-[var(--safe-top)]">
       <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
         <div className="mx-auto max-w-md px-5 pt-3 pb-8">
           <Outlet />

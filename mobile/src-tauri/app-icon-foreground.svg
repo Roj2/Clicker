@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -18.5 100 100">
+  <!-- The wide margin is needed: Android shows only the middle 2/3 of this layer, so the symbol looks 1.5 times bigger on the phone. -->
+  <path d="M20.7 20.7a16 16 0 1 0 22.6 0M32 15v17" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round"/>
+</svg>

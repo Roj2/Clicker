@@ -44,7 +44,7 @@ export function PairScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),clamp(3rem,9dvh,5.5rem))] pb-10">
+    <main className="mx-auto flex min-h-full max-w-md flex-col px-5 pt-[max(var(--safe-top),clamp(3rem,9vh,5.5rem))] pb-[calc(var(--safe-bottom)+2.5rem)] supports-[height:1dvh]:pt-[max(var(--safe-top),clamp(3rem,9dvh,5.5rem))]">
       <div className="mb-8 flex flex-col items-center gap-4 text-center">
         <div className="grid size-16 place-items-center rounded-xl bg-surface text-on shadow-sm">
           <PowerIcon className="size-8" aria-hidden />

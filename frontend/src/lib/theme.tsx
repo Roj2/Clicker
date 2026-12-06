@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { callNative, isNative } from './native'
 
 export type ThemeMode = 'system' | 'light' | 'dark'
 type Resolved = 'light' | 'dark'
@@ -34,6 +35,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = resolved
+    if (isNative()) callNative('setTheme', resolved).catch(() => {})
   }, [resolved])
 
   const setMode = useCallback((next: ThemeMode) => {

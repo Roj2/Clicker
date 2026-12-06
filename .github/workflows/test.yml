@@ -68,3 +68,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck --severity=warning deploy/*.sh scripts/*.sh
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm test
+      - name: Test which links the app may open
+        run: rustc --edition 2021 --test mobile/src-tauri/src/nav.rs -o "$RUNNER_TEMP/nav" && "$RUNNER_TEMP/nav"
