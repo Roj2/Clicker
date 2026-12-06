@@ -1,0 +1,72 @@
+# Architecture
+
+Clicker presses the power button of a PC at home from a phone, anywhere with a signal.
+
+```
+Phone (browser / Android app)
+   │  HTTPS
+   ▼
+Cloudflare  ── Access: email one-time code, 24-hour session
+   │  Tunnel (the Pi connects out; no router ports are opened)
+   ▼
+Raspberry Pi 3B
+   cloudflared ──▶ 127.0.0.1:8080  clicker service (FastAPI, also serves the web UI)
+                                     ├── SQLite      /var/lib/clicker/clicker.db
+                                     ├── GPIO17  ──▶ relay ──▶ PC power-switch pins
+                                     └── LAN probe ──▶ PC (is it on?)
+```
+
+## Backend (`backend/clicker/`)
+
+| Module | Responsibility |
+|---|---|
+| `config.py` | Loads `/etc/clicker/config.toml` into a typed `Config`. Unknown keys are an error. |
+| `db.py` | SQLite in WAL mode, one connection per thread (sharing one across threads failed under load). Tables: `audit`, `devices`, `pair_codes`, `settings`. |
+| `audit.py` | Insert-only activity log: record, cursor paging (`before=<id>`), daily pruning (1 year / 50,000 rows). |
+| `relay.py` | Drives GPIO17: capped pulse, one press at a time, 10 s cooldown, pin always left low. |
+| `probe.py` | Decides whether the PC is on (TCP 445 → 3389 → ping) every 10 s. Windows blocks all three by default, so the PC needs one firewall rule allowing ping from the Pi (see security.md). |
+| `auth.py` | Pair codes, device tokens (stored as SHA-256), the PIN (argon2) and its lockout. |
+| `access.py` | Verifies the Cloudflare Access token on every request. |
+| `api.py` | HTTP routes, request models, one error shape. |
+| `app.py` | Wires it all together; background threads; startup and shutdown. |
+
+Endpoints are plain `def` functions on purpose: a force-off holds the relay for 6 s, and FastAPI
+runs `def` endpoints in a thread pool, so one press never blocks status checks.
+
+## HTTP API
+
+All routes are under `/api`. Everything except `/health` and `/pair` needs
+`Authorization: Bearer <device token>`. Errors always look like
+`{"error": "<code>", "message": "<text>", ...extra}`.
+
+| Route | Body / query | Result |
+|---|---|---|
+| `GET /health` | | `{ok}` (no auth, used by systemd and deploy checks) |
+| `POST /pair` | `{code, deviceName, pin?}` | `{deviceToken, deviceId}` |
+| `GET /status` | | `{pc: on/off/unknown, since, busy, cooldownRemaining}` |
+| `POST /power/press` | `{pin, force?}` | 500 ms press |
+| `POST /power/hold` | `{pin, confirm: true}` | 6 s hold (force off) |
+| `GET /audit` | `before, limit ≤ 100, kind = all/power/security` | `{items, nextBefore}` |
+| `GET /devices` / `DELETE /devices/{id}` | | list / remove a paired device |
+| `POST /pin` | `{currentPin, newPin}` | change the PIN |
+
+| Error code | HTTP | When |
+|---|---|---|
+| `invalid_request` | 422 | Body or query failed validation (unknown fields are rejected) |
+| `device_unauthorized` | 401 | Missing, wrong or revoked device token |
+| `pin_invalid` | 401 | Wrong PIN; `remaining` tries included |
+| `pin_locked` | 423 | Too many wrong PINs; `retryAfter` seconds |
+| `access_denied` | 403 | No valid Cloudflare Access token |
+| `pair_code_invalid` / `pin_required` / `pin_format` | 400 | Pairing problems |
+| `confirm_required` | 400 | Force off without confirmation |
+| `pc_already_on` | 409 | Power on while the PC is on (`force: true` means shut down) |
+| `pc_already_off` | 409 | Shut down (`force: true`) while the PC is off |
+| `busy` | 409 | Another press is running |
+| `cooldown` | 429 | Within 10 s of the last press; `retryAfter` seconds |
+
+## Activity log actions
+
+`service_started`, `pair`, `pair_failed`, `power_press`, `power_hold`, `pin_failed`, `pin_locked`,
+`pin_changed`, `device_revoked`, `access_rejected`. Each row records the device, the time (UTC),
+the IP and country Cloudflare reports, the browser, the result (`ok`, `denied`, `locked`,
+`error`) and a short detail such as `pc_already_on` or `cooldown`.

@@ -1,0 +1,18 @@
+# /etc/clicker/config.toml — owned root:clicker, mode 640.
+db_path = "/var/lib/clicker/clicker.db"
+static_dir = "/opt/clicker/app/frontend/dist"
+
+# The PC's LAN address (give it a DHCP reservation on the router).
+# Can also be changed later with: clicker config set pc-ip 192.168.1.20
+# pc_ip = "192.168.1.20"
+
+gpio_pin = 17
+press_ms = 500
+hold_ms = 6000
+max_ms = 8000
+cooldown_s = 10
+
+# Cloudflare Access: turn on once the Access application exists, before the tunnel (docs/deployment.md).
+access_enabled = false
+access_team_domain = ""   # e.g. "yourteam.cloudflareaccess.com"
+access_aud = ""           # the Access application's AUD tag

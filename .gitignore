@@ -1,0 +1,13 @@
+notes/
+__pycache__/
+.venv/
+*.db
+*.db-wal
+*.db-shm
+frontend/dist/
+node_modules/
+.pytest_cache/
+*.egg-info/
+scripts/deploy.local
+qa/
+docs/qa-results/

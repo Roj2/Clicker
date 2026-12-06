@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError, getToken, LOGIN_EXPIRED_EVENT, setToken, UNAUTHORIZED_EVENT } from './api'
+
+function respond(status: number, body: unknown) {
+  globalThis.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
+}
+
+describe('api', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => vi.restoreAllMocks())
+
+  it('sends the device token and parses JSON', async () => {
+    setToken('tok')
+    respond(200, { pc: 'off', since: null, busy: false, cooldownRemaining: null })
+    const s = await api.status()
+    expect(s.pc).toBe('off')
+    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer tok')
+  })
+
+  it('turns an error body into ApiError', async () => {
+    setToken('tok')
+    respond(401, { error: 'pin_invalid', message: 'Wrong PIN.', remaining: 3 })
+    const err = await api.press('000000').catch((e) => e)
+    expect(err).toBeInstanceOf(ApiError)
+    expect(err).toMatchObject({ code: 'pin_invalid', status: 401, message: 'Wrong PIN.', remaining: 3 })
+  })
+
+  it('passes retryAfter through', async () => {
+    setToken('tok')
+    respond(429, { error: 'cooldown', message: 'Wait', retryAfter: 6 })
+    const err = await api.press('123456').catch((e) => e)
+    expect(err.retryAfter).toBe(6)
+  })
+
+  it('device_unauthorized clears the token and announces it', async () => {
+    setToken('tok')
+    const heard = vi.fn()
+    window.addEventListener(UNAUTHORIZED_EVENT, heard)
+    respond(401, { error: 'device_unauthorized', message: 'nope' })
+    await api.status().catch(() => {})
+    expect(getToken()).toBeNull()
+    expect(heard).toHaveBeenCalledOnce()
+  })
+
+  it('an expired Cloudflare login is announced and keeps the device paired', async () => {
+    setToken('tok')
+    const heard = vi.fn()
+    window.addEventListener(LOGIN_EXPIRED_EVENT, heard)
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response('<html>401 Unauthorized</html>', { status: 401 }))
+    const err = await api.status().catch((e) => e)
+    expect(err).toMatchObject({ code: 'login_expired', status: 401 })
+    expect(heard).toHaveBeenCalledOnce()
+    expect(getToken()).toBe('tok')
+    const [, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
+    expect(new Headers(init.headers).get('X-Requested-With')).toBe('XMLHttpRequest')
+  })
+
+  it('a network failure becomes a network ApiError', async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const err = await api.status().catch((e) => e)
+    expect(err).toMatchObject({ code: 'network', status: 0 })
+  })
+
+  it('a non-JSON error (e.g. a proxy page) still becomes ApiError', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response('<html>502</html>', { status: 502 }))
+    const err = await api.status().catch((e) => e)
+    expect(err).toMatchObject({ code: 'http_502', status: 502 })
+  })
+})

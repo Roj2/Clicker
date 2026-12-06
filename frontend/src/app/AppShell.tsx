@@ -1,0 +1,29 @@
+import { useLayoutEffect, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { useSession } from '../lib/session'
+import { LoginExpired } from './LoginExpired'
+import { TabBar } from './TabBar'
+
+export function AppShell() {
+  const { pathname } = useLocation()
+  const { loginExpired } = useSession()
+  const scroller = useRef<HTMLElement>(null)
+
+  // <main> outlives the screens, so without this a long Activity scroll carries over to the next tab.
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0
+  }, [pathname])
+
+  if (loginExpired) return <LoginExpired />
+
+  return (
+    <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
+      <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
+        <div className="mx-auto max-w-md px-5 pt-3 pb-8">
+          <Outlet />
+        </div>
+      </main>
+      <TabBar />
+    </div>
+  )
+}

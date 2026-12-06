@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="760" height="520" fill="#ffffff"/>
+  <text x="20" y="28" fill="#111827" font-size="16" font-weight="700">Raspberry Pi 3B → relay (seen from above, power OFF while wiring)</text>
+
+  <!-- board -->
+  <rect x="20" y="42" width="720" height="200" rx="14" fill="#1f6f43"/>
+  <text x="728" y="150" fill="#d7f5e3" font-size="13" text-anchor="end">USB / Ethernet</text>
+  <text x="728" y="168" fill="#d7f5e3" font-size="13" text-anchor="end">ports this side →</text>
+  <text x="236" y="228" fill="#d7f5e3" font-size="12">Board edge is above the outer row · pin 1 is at the end away from the USB ports</text>
+
+  <!-- header body: outer row (even pins) y=120, inner row (odd pins) y=158, x = 60 + col*28 -->
+  <rect x="44" y="102" width="566" height="74" rx="6" fill="#111827"/>
+  <g fill="#9ca3af">
+    <circle cx="144" cy="120" r="8"/><circle cx="172" cy="120" r="8"/><circle cx="200" cy="120" r="8"/><circle cx="228" cy="120" r="8"/><circle cx="256" cy="120" r="8"/><circle cx="284" cy="120" r="8"/><circle cx="312" cy="120" r="8"/><circle cx="340" cy="120" r="8"/><circle cx="368" cy="120" r="8"/><circle cx="396" cy="120" r="8"/><circle cx="424" cy="120" r="8"/><circle cx="452" cy="120" r="8"/><circle cx="480" cy="120" r="8"/><circle cx="508" cy="120" r="8"/><circle cx="536" cy="120" r="8"/><circle cx="564" cy="120" r="8"/><circle cx="592" cy="120" r="8"/>
+    <circle cx="88" cy="158" r="8"/><circle cx="116" cy="158" r="8"/><circle cx="144" cy="158" r="8"/><circle cx="228" cy="158" r="8"/><circle cx="256" cy="158" r="8"/><circle cx="284" cy="158" r="8"/><circle cx="312" cy="158" r="8"/><circle cx="340" cy="158" r="8"/><circle cx="368" cy="158" r="8"/><circle cx="396" cy="158" r="8"/><circle cx="424" cy="158" r="8"/><circle cx="452" cy="158" r="8"/><circle cx="480" cy="158" r="8"/><circle cx="508" cy="158" r="8"/><circle cx="536" cy="158" r="8"/><circle cx="564" cy="158" r="8"/><circle cx="592" cy="158" r="8"/>
+  </g>
+
+  <!-- 5 V pins 2 and 4: never use -->
+  <circle cx="60" cy="120" r="8" fill="#9ca3af" stroke="#dc2626" stroke-width="3"/>
+  <circle cx="88" cy="120" r="8" fill="#38bdf8" stroke="#dc2626" stroke-width="3"/>
+  <circle cx="116" cy="120" r="8" fill="#38bdf8"/>
+  <text x="102" y="78" fill="#bae6fd" font-size="11" text-anchor="middle" font-weight="600">fan</text>
+
+  <!-- the three pins Clicker uses -->
+  <rect x="51" y="149" width="18" height="18" rx="3" fill="#f59e0b"/>
+  <circle cx="172" cy="158" r="9" fill="#111827" stroke="#f9fafb" stroke-width="3"/>
+  <circle cx="200" cy="158" r="9" fill="#16a34a"/>
+
+  <!-- pin numbers -->
+  <g font-size="11" fill="#d7f5e3" text-anchor="middle">
+    <text x="60" y="96">2</text><text x="88" y="96">4</text><text x="116" y="96">6</text><text x="592" y="96">40</text>
+    <text x="44" y="194" font-weight="700" fill="#ffffff">1</text><text x="88" y="194">3</text><text x="156" y="194" font-weight="700" fill="#ffffff">9</text><text x="220" y="194" font-weight="700" fill="#ffffff">11</text><text x="592" y="194">39</text>
+  </g>
+
+  <!-- wires -->
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M172 167 L172 250 C 172 330, 470 290, 470 352" stroke="#374151"/>
+    <path d="M60 167 L60 270 C 60 310, 420 300, 420 352" stroke="#f59e0b"/>
+    <path d="M200 167 L200 260 C 200 300, 370 300, 370 352" stroke="#16a34a"/>
+  </g>
+
+  <!-- relay module -->
+  <rect x="300" y="350" width="300" height="150" rx="12" fill="#1e40af"/>
+  <rect x="345" y="340" width="150" height="26" rx="4" fill="#111827"/>
+  <circle cx="370" cy="353" r="7" fill="#16a34a"/><circle cx="420" cy="353" r="7" fill="#f59e0b"/><circle cx="470" cy="353" r="7" fill="#e5e7eb"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <text x="370" y="390">IN</text><text x="420" y="390">VCC</text><text x="470" y="390">GND</text>
+  </g>
+  <text x="450" y="440" fill="#dbeafe" font-size="15" font-weight="600" text-anchor="middle">Relay module HFD4/3-S</text>
+  <text x="450" y="462" fill="#dbeafe" font-size="12" text-anchor="middle">NO + COM screw terminals → PC power switch</text>
+  <text x="450" y="480" fill="#dbeafe" font-size="12" text-anchor="middle">(only after the bench test)</text>
+
+  <!-- legend -->
+  <g font-size="13" fill="#111827">
+    <rect x="70" y="352" width="14" height="14" rx="3" fill="#f59e0b"/><text x="92" y="364">Pin 1 · 3.3 V → VCC</text>
+    <circle cx="77" cy="391" r="7" fill="#111827" stroke="#9ca3af" stroke-width="2"/><text x="92" y="396">Pin 9 · Ground → GND</text>
+    <circle cx="77" cy="423" r="7" fill="#16a34a"/><text x="92" y="428">Pin 11 · GPIO17 → IN</text>
+    <circle cx="77" cy="455" r="7" fill="#9ca3af" stroke="#dc2626" stroke-width="3"/><text x="92" y="460" fill="#b91c1c">Pin 2 = 5 V, pins 4 &amp; 6 = fan</text>
+    <text x="92" y="477" fill="#b91c1c">leave them alone</text>
+    <text x="70" y="505" fill="#6b7280" font-size="12">Odd pins: inner row · Even pins: outer row</text>
+  </g>
+</svg>

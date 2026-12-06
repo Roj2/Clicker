@@ -1,0 +1,24 @@
+[Unit]
+Description=Clicker - remote PC power button
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=clicker
+Group=clicker
+SupplementaryGroups=gpio
+Environment=CLICKER_CONFIG=/etc/clicker/config.toml
+WorkingDirectory=/var/lib/clicker
+ExecStart=/opt/clicker/venv/bin/uvicorn clicker.app:factory --factory --host 127.0.0.1 --port 8080 --workers 1 --no-access-log
+Restart=always
+RestartSec=3
+UMask=0007
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/clicker
+ReadOnlyPaths=/etc/clicker
+
+[Install]
+WantedBy=multi-user.target

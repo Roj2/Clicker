@@ -1,0 +1,102 @@
+# Security
+
+Anyone who can use Clicker can turn the PC off, so it is built in layers. Each layer works on its
+own if another one fails.
+
+## 1. Cloudflare Access (outside the house)
+
+- The public hostname (e.g. `clicker.example.com`) is a Cloudflare Access application. Only the owner's email can sign in,
+  using a one-time code sent by email. The session lasts as long as the
+  application is set to allow (24 hours here).
+- The Pi is reached through a Cloudflare Tunnel that the Pi opens itself. No router port is
+  forwarded, so the Pi cannot be found by scanning the internet.
+- The tunnel token is readable by root only, and `cloudflared` runs as a throwaway user with no
+  special rights (`deploy/cloudflared.service`).
+- The service also checks the `Cf-Access-Jwt-Assertion` header itself (signature, audience,
+  issuer, expiry). A request that somehow reaches the Pi without Access is refused with 403 and
+  logged as `access_rejected`.
+- The service only listens on `127.0.0.1`, so other machines on the home network cannot call it.
+
+## 2. Device pairing (which phone)
+
+- `clicker pair` on the Pi prints an 8-character code. It lasts 10 minutes and works once.
+- The phone trades the code for a random 32-byte device token. The Pi stores only the token's
+  SHA-256, so a copy of the database does not contain working tokens.
+- Five wrong codes in a row cancel every open code.
+- Devices can be removed from Settings or with `clicker devices revoke <id>`. Removal takes
+  effect on the next request.
+
+## 3. PIN (every power action)
+
+- A 6-digit PIN, stored with argon2, is required for every press, hold and PIN change.
+- Five wrong PINs lock power actions for 15 minutes. Wrong PINs and the lock are logged.
+- The lockout lives in memory: a restart of the service clears it. Restarts are logged as
+  `service_started`, so a lockout that ends early is visible in the activity log.
+- Forgotten PIN: `clicker pin reset` on the Pi (needs physical or SSH access).
+
+## 4. The relay itself
+
+- The pulse length is decided by the Pi, never by the request: 500 ms press, 6 s hold, and
+  anything above 8 s is refused.
+- Only one press runs at a time, with a 10 s cooldown, so a double tap cannot switch the PC
+  on and straight back off.
+- Power on is refused while the PC shows as on, and Shut down while it shows as off. Both press the
+  same button, so this stops a late press from doing the opposite.
+- The GPIO pin starts low at boot and is forced low on shutdown or error.
+
+## What is logged
+
+Every pairing, power action, wrong PIN, lockout, PIN change, device removal, rejected request
+and service start, with the device, time, IP, country and browser. The log cannot be edited
+through the API and is kept for one year (at most 50,000 entries).
+
+## Browser protections
+
+- Every response carries a Content-Security-Policy that only allows the app's own scripts,
+  styles and API (`script-src 'self'`, `connect-src 'self'`, no plugins), plus
+  `frame-ancestors 'none'` / `X-Frame-Options: DENY` so no other site can embed Clicker and trick
+  a tap, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- The device token is sent as an `Authorization: Bearer` header, never in a URL or a cookie.
+  Header tokens cannot be sent by another website on the user's behalf (no cross-site request
+  forgery). In the browser the token lives in `localStorage`; the Android app (phase 2) keeps it
+  in the phone's secure storage and hands it to the page. A cookie was considered and not used:
+  it would need CSRF protection, and WebView cookie storage is the same volatile layer the
+  Android app is built to avoid. A stolen token alone still cannot press the button: Cloudflare
+  Access and the PIN are separate layers. This is an overridable default.
+
+## The Raspberry Pi itself
+
+`deploy/harden-pi.sh` (run once with sudo, after `install-pi.sh`) locks the Pi down:
+
+| Area | Setting | Why |
+|---|---|---|
+| SSH | Keys only, no passwords, no root login, 3 tries per connection | A leaked or guessed password no longer opens the Pi. |
+| Firewall (nftables) | Inbound dropped except SSH and mDNS **from the Pi's own LAN**, DHCP, ping and IPv6 neighbour discovery | Clicker needs no inbound port: it listens on 127.0.0.1 and the Cloudflare tunnel connects outwards. |
+| rpcbind | Disabled | An NFS helper listening on every interface that Clicker never uses. |
+| Updates | `unattended-upgrades` installs security updates daily | An always-on box should not wait for someone to patch it. |
+
+The script refuses to run if the deploy user has no SSH key (it would lock you out) or if it
+cannot work out the LAN. Only devices holding a private key listed in `~/.ssh/authorized_keys`
+can log in, and only from the home network; SSH is never exposed to the internet.
+
+**Recovery if locked out:** connect a keyboard and screen to the Pi and log in at the console
+(console logins still use the password), then remove
+`/etc/ssh/sshd_config.d/10-clicker-hardening.conf` and run `sudo systemctl reload ssh`.
+
+**Back up the private key** that deploys use. Losing it with password logins off means using
+the console to get back in.
+
+## The PC
+
+Windows Firewall blocks ping by default, so the Pi could not tell whether the PC is on. One
+inbound rule allows **ICMP echo (ping) only, only from the Pi's address**:
+
+```powershell
+New-NetFirewallRule -DisplayName "Clicker ping" -Protocol ICMPv4 -IcmpType 8 -RemoteAddress <pi-ip> -Action Allow
+```
+
+Step-by-step setup, the no-PowerShell route and how to undo it are in
+[deployment.md](deployment.md#let-the-pi-see-the-pc-windows-firewall). The most it reveals is
+that the PC is switched on, and only to whatever device holds the Pi's
+address, which a DHCP reservation for the Pi keeps fixed. No file sharing or remote desktop is
+opened. The PC's network can stay on Windows' stricter "Public" profile.
