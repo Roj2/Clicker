@@ -44,16 +44,29 @@ def probe_once(
 
 
 class StatusTracker:
-    def __init__(self, probe: Callable[[], State], clock=lambda: datetime.now(timezone.utc)):
+    def __init__(self, probe: Callable[[], State], clock=lambda: datetime.now(timezone.utc), off_after: int = 1):
         self._probe = probe
         self._clock = clock
         self._lock = threading.Lock()
         self._state: State = "unknown"
         self._since: str | None = None
+        self._off_after = off_after
+        self._misses = 0
+
+    @property
+    def confirming_off(self) -> bool:
+        return self._misses > 0
 
     def refresh(self) -> None:
         state = self._probe()
         with self._lock:
+            # A single lost ping on Wi-Fi must not show a running PC as off: "Power on" would then
+            # press the button and shut it down.
+            if state == "off" and self._state == "on":
+                self._misses += 1
+                if self._misses < self._off_after:
+                    return
+            self._misses = 0
             if state != self._state or self._since is None:
                 self._state = state
                 self._since = self._clock().isoformat()
@@ -63,10 +76,10 @@ class StatusTracker:
             return {"pc": self._state, "since": self._since}
 
 
-def run_forever(tracker: StatusTracker, stop: threading.Event, interval_s: float = 10) -> None:
+def run_forever(tracker: StatusTracker, stop: threading.Event, interval_s: float = 10, confirm_s: float = 2) -> None:
     while not stop.is_set():
         try:
             tracker.refresh()
         except Exception:
             pass
-        stop.wait(interval_s)
+        stop.wait(confirm_s if tracker.confirming_off else interval_s)

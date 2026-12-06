@@ -66,7 +66,7 @@ def create_app(config: Config, *, relay=None, tracker=None, clock=time.monotonic
 
         relay = Relay(config.gpio_pin, max_ms=config.max_ms, cooldown_s=config.cooldown_s, clock=clock)
     if tracker is None:
-        tracker = StatusTracker(lambda: probe_once(current_pc_ip(conn, config)))
+        tracker = StatusTracker(lambda: probe_once(current_pc_ip(conn, config)), off_after=3)
     probe_interval = 1 if config.sim else 10
     if access_verifier is None and config.access_enabled:
         access_verifier = AccessVerifier(config.access_team_domain, config.access_aud)

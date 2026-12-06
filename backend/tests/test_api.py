@@ -16,6 +16,8 @@ class Clock:
 
 
 class FakeTracker:
+    confirming_off = False
+
     def __init__(self, pc="off"):
         self.pc = pc
 

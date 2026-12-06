@@ -24,7 +24,7 @@ Raspberry Pi 3B
 | `db.py` | SQLite in WAL mode, one connection per thread (sharing one across threads failed under load). Tables: `audit`, `devices`, `pair_codes`, `settings`. |
 | `audit.py` | Insert-only activity log: record, cursor paging (`before=<id>`), daily pruning (1 year / 50,000 rows). |
 | `relay.py` | Drives GPIO17: capped pulse, one press at a time, 10 s cooldown, pin always left low. |
-| `probe.py` | Decides whether the PC is on (TCP 445 → 3389 → ping) every 10 s. Windows blocks all three by default, so the PC needs one firewall rule allowing ping from the Pi (see security.md). |
+| `probe.py` | Decides whether the PC is on (TCP 445 → 3389 → ping) every 10 s. After a miss it checks again every 2 s and says off only after three in a row, so one lost ping does not show a running PC as off. Windows blocks all three by default, so the PC needs one firewall rule allowing ping from the Pi (see security.md). |
 | `auth.py` | Pair codes, device tokens (stored as SHA-256), the PIN (argon2) and its lockout. |
 | `access.py` | Verifies the Cloudflare Access token on every request. |
 | `api.py` | HTTP routes, request models, one error shape. |
