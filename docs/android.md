@@ -5,7 +5,7 @@ them without a new APK. You need a new APK only when the app itself changes.
 
 ## Install it
 
-1. Get `Clicker-arm64.apk` from the repository's Releases page, or [build it yourself](#build-it).
+1. Get `Clicker-vX.Y.Z-arm64.apk` (for example `Clicker-v0.2.1-arm64.apk`) from the repository's Releases page, or [build it yourself](#build-it).
    It needs a 64-bit phone with Android 7 or newer.
 2. Open the file on the phone and allow installing from that app. Play Protect may say it has not seen
    the app before, which is normal for an app that is not in the Play Store.
