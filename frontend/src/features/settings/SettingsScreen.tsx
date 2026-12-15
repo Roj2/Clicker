@@ -1,7 +1,8 @@
 import { ChevronRightIcon, DevicePhoneMobileIcon, KeyIcon } from '@heroicons/react/24/outline'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { PageTitle } from '../../app/PageTitle'
 import { Button } from '../../components/Button'
+import { Group } from '../../components/Group'
 import { PinSheet } from '../../components/PinSheet'
 import { Segmented } from '../../components/Segmented'
 import { api, ApiError, type DeviceInfo } from '../../lib/api'
@@ -10,17 +11,8 @@ import { dayLabel, formatTime } from '../../lib/format'
 import { callNative, isNative } from '../../lib/native'
 import { useSession } from '../../lib/session'
 import { useTheme, type ThemeMode } from '../../lib/theme'
+import { AboutGroup } from '../about/AboutGroup'
 import { ChangePinSheet } from './ChangePinSheet'
-
-function Group({ title, children, footer }: { title: string; children: ReactNode; footer?: string }) {
-  return (
-    <section aria-label={title} className="mb-7">
-      <h2 className="mb-2 px-1 text-[13px] font-semibold tracking-wide text-muted uppercase">{title}</h2>
-      <div className="overflow-hidden rounded-lg bg-surface">{children}</div>
-      {footer && <p className="mt-2 px-1 text-[13px] text-muted">{footer}</p>}
-    </section>
-  )
-}
 
 const when = (iso: string) => `${dayLabel(iso)} ${formatTime(iso)}`
 
@@ -125,12 +117,7 @@ export function SettingsScreen() {
         </Group>
       )}
 
-      <Group title="About">
-        <div className="flex items-center justify-between px-4 py-3.5 text-[16px]">
-          <span>Version</span>
-          <span className="text-muted">{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
-        </div>
-      </Group>
+      <AboutGroup />
 
       <PinSheet
         open={removeOpen}

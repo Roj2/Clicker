@@ -1,5 +1,7 @@
 # Hardware
 
+![Clicker's Raspberry Pi 3B in a clear case with the relay module on top](images/hardware-case.webp)
+
 ## Parts
 
 - Raspberry Pi 3B (1 GB), Raspberry Pi OS 32-bit, on its **own 5.1 V / 2.5 A supply** plugged
@@ -79,6 +81,10 @@ held off, as intended.
 ## Wiring
 
 ![Raspberry Pi 3B to relay wiring](images/relay-wiring.svg)
+
+![The Pi's GPIO header with the three relay wires and the case fan plugged in](images/hardware-pi-wiring.webp)
+
+*The finished Pi side: the three wires to the relay's IN, VCC and GND, next to the case fan's plug.*
 
 ### Finding pin 1
 
@@ -192,6 +198,11 @@ stutter came from the old meter.
 ## Connecting to the PC
 
 ![Relay and case button sharing the motherboard power switch](images/pc-power-splitter.svg)
+
+![The finished splitter: the case's POWER SW plug, two leads to the motherboard, and the black wire to the relay](images/hardware-power-switch.webp)
+
+*The finished splitter: the case's **POWER SW** plug sits on the two male halves, the female
+halves go on the motherboard's PWR_SW pins, and the black cable runs to the relay.*
 
 The relay is wired **in parallel** with the case's power button, so both keep working: the button
 as before, the relay from the app. Nothing on the case cable is cut.

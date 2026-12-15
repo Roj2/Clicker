@@ -16,7 +16,7 @@ export function TabBar() {
           <li key={to}>
             <NavLink
               to={to}
-              end
+              end={to === '/'}
               className={({ isActive }) =>
                 `flex min-h-14 flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium ${isActive ? 'text-accent' : 'text-muted'}`
               }

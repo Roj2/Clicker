@@ -37,6 +37,11 @@ npm run apk                               # makes apk/Clicker-arm64.apk
 this project's key, then make your own with `npm run apk -- --new-key`. Change the app id
 `dev.roji.clicker` if both versions should fit on one phone.
 
+**Changed the app's Rust crates or Android libraries?** Run `npm run licenses` and commit
+`frontend/licenses/app.json`. It is the Android half of Settings → Open-source licenses, and CI
+fails when it is out of date. The Android libraries are listed by hand in
+`scripts/licenses/android.json`: match it to `gen/android/app/build.gradle.kts` after a Tauri upgrade.
+
 ### Back up the signing key
 
 The key is two files: `apk/signing.jks` and `apk/signing.password`. Git ignores them, so they exist only

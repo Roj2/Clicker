@@ -1,5 +1,7 @@
 package dev.roji.clicker
 
+import android.content.Intent
+import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -18,6 +20,14 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
   private val secrets = SecretStore(activity)
   private val addressFile = File(activity.dataDir, "address.txt")
   private var listeningTo: String? = null
+
+  // By key, so a page can only ever open these. Same list as the About screen (links.ts).
+  private val links = mapOf(
+    "author" to "https://rogie.tacder.dev",
+    "source" to "https://github.com/Roj2/clicker",
+    "license" to "https://github.com/Roj2/clicker/blob/master/LICENSE",
+    "issues" to "https://github.com/Roj2/clicker/issues",
+  )
 
   val address: String?
     get() = runCatching { addressFile.readText().trim() }.getOrNull()?.ifEmpty { null }
@@ -52,6 +62,7 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
         }
         "changeAddress" -> { open("$BUILT_IN/?change"); null }
         "reconnect" -> { open("$BUILT_IN/"); null }
+        "openLink" -> { openOutside(links.getValue(requireNotNull(value))); null }
         else -> error("unknown message")
       }
     }
@@ -76,6 +87,11 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
 
   private fun open(url: String) {
     web.post { web.loadUrl(url) }
+  }
+
+  private fun openOutside(url: String) {
+    // runCatching: a phone with no browser would otherwise crash the app here, off the listener.
+    activity.runOnUiThread { runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
   }
 
   private fun listen(name: String, origin: String, handle: (type: String, value: String?) -> String?) {

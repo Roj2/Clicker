@@ -18,7 +18,7 @@ export function AppShell() {
 
   useEffect(() => onBack(() => {
     if (pathname === '/') return false
-    navigate('/')
+    navigate(pathname.startsWith('/settings/') ? '/settings' : '/')
     return true
   }), [pathname, navigate])
 

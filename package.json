@@ -1,11 +1,12 @@
 {
   "name": "clicker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test mobile/ui/*.test.js scripts/*.test.mjs",
     "bump": "node scripts/bump.mjs",
+    "licenses": "node scripts/licenses-app.mjs",
     "apk": "bash scripts/build-apk.sh",
     "tauri": "tauri"
   },

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { LicensesScreen } from '../features/about/LicensesScreen'
 import { ActivityScreen } from '../features/activity/ActivityScreen'
 import { HomeScreen } from '../features/home/HomeScreen'
 import { PairScreen } from '../features/pair/PairScreen'
@@ -27,6 +28,7 @@ export function App() {
               <Route index element={<HomeScreen />} />
               <Route path="activity" element={<ActivityScreen />} />
               <Route path="settings" element={<SettingsScreen />} />
+              <Route path="settings/licenses" element={<LicensesScreen />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

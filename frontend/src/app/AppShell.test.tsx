@@ -13,6 +13,7 @@ const renderAt = (path: string) => render(
         <Route element={<AppShell />}>
           <Route index element={<p>home screen</p>} />
           <Route path="settings" element={<p>settings screen</p>} />
+          <Route path="settings/licenses" element={<p>licenses screen</p>} />
         </Route>
       </Routes>
     </MemoryRouter>
@@ -29,6 +30,13 @@ describe('AppShell', () => {
     expect(handled).toBe(true)
     expect(screen.getByText('home screen')).toBeInTheDocument()
     expect(window.__clickerBack?.()).toBe(false)
+  })
+
+  it('back from the licenses page returns to Settings', () => {
+    renderAt('/settings/licenses')
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+    act(() => { window.__clickerBack?.() })
+    expect(screen.getByText('settings screen')).toBeInTheDocument()
   })
 
   it('in the app, logging in again goes through the app', () => {

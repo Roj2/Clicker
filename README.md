@@ -10,6 +10,11 @@ off for a frozen machine. Every press needs your PIN and is written to an activi
 The case's own power button keeps working: the relay is wired in parallel with it, without
 cutting a single cable.
 
+![Clicker's Raspberry Pi 3B in a clear case with the relay module on top](docs/images/hardware-case.webp)
+
+The real thing: a Raspberry Pi 3B with the relay on top. See [docs/hardware.md](docs/hardware.md)
+for the parts and the wiring.
+
 ## Personal project & disclaimer
 
 This is a **personal tool**, built around my own setup (a Raspberry Pi 3, one PC, one owner).

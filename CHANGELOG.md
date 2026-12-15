@@ -6,6 +6,16 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-16
+
+### Added
+
+- Settings → About now shows the author, links to the source code, the MIT license and a place to
+  report a problem. In the Android app they open in the phone's browser.
+- An Open-source licenses page lists every package the web app and the Android app ship, with
+  each one's license text. The list is generated when the app is built.
+- Photos of the finished build in the README and the hardware guide.
+
 ## [0.2.1] - 2026-12-15
 
 ### Added
