@@ -83,3 +83,29 @@ def test_checks_again_sooner_while_confirming_off():
 
     run_forever(StatusTracker(lambda: next(states), off_after=3), Stop(), interval_s=10, confirm_s=2)
     assert waits == [10, 2, 2, 10]
+
+
+def test_reports_only_real_changes_between_on_and_off():
+    clock = Clock()
+    states = iter(["on", "on", "off", "off", "off", "unknown", "off", "on"])
+    changes = []
+    tr = StatusTracker(lambda: next(states), clock=clock, off_after=3, on_change=lambda s, at: changes.append((s, at)))
+    for _ in range(8):
+        clock.t += timedelta(seconds=10)
+        tr.refresh()
+    # The first check after a restart is not a change, a lost ping is not "off", and an unknown
+    # spell (no PC address) neither starts nor ends one.
+    assert changes == [("off", datetime(2026, 12, 6, 0, 0, 50, tzinfo=timezone.utc)),
+                       ("on", datetime(2026, 12, 6, 0, 1, 20, tzinfo=timezone.utc))]
+
+
+def test_a_failing_report_does_not_stop_the_tracker():
+    states = iter(["off", "on"])
+
+    def boom(state, at):
+        raise RuntimeError("database locked")
+
+    tr = StatusTracker(lambda: next(states), clock=Clock(), on_change=boom)
+    tr.refresh()
+    tr.refresh()
+    assert tr.snapshot()["pc"] == "on"

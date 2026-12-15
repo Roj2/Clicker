@@ -1,8 +1,13 @@
+import { hourCycle, type HourCycle } from './clock'
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export function formatTime(iso: string): string {
+export function formatTime(iso: string, cycle: HourCycle = hourCycle()): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const h = d.getHours()
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  if (cycle === 24) return `${String(h).padStart(2, '0')}:${mm}`
+  return `${h % 12 || 12}:${mm} ${h < 12 ? 'AM' : 'PM'}`
 }
 
 export function dayKey(d: Date): string {

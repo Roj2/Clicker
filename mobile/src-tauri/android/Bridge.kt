@@ -27,6 +27,7 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
     listen("clickerSetup", BUILT_IN) { type, value ->
       when (type) {
         "getAddress" -> address
+        "getTheme" -> activity.savedTheme()
         "setAddress" -> { setAddress(value); null }
         else -> error("unknown message")
       }
@@ -44,7 +45,11 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
         "getToken" -> secrets.get()
         "setToken" -> { secrets.set(requireNotNull(value)); null }
         "clearToken" -> { secrets.clear(); null }
-        "setTheme" -> { activity.showBars(light = value == "light"); null }
+        "setTheme" -> {
+          activity.rememberTheme(value)
+          activity.showBars(light = value == "light")
+          null
+        }
         "changeAddress" -> { open("$BUILT_IN/?change"); null }
         "reconnect" -> { open("$BUILT_IN/"); null }
         else -> error("unknown message")

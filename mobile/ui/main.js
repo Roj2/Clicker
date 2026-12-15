@@ -62,6 +62,10 @@ window.clickerSetup.onmessage = (event) => {
   else answer?.reject(new Error('refused'))
 }
 
+const theme = await call('getTheme').catch(() => null)
+if (theme) document.documentElement.dataset.theme = theme
+document.documentElement.dataset.ready = ''
+
 const saved = await call('getAddress').catch(() => null)
 
 window.__clickerBack = () => {

@@ -1,11 +1,14 @@
 import socket
 import subprocess
 import sys
+import logging
 import threading
 from datetime import datetime, timezone
 from typing import Callable, Literal
 
 State = Literal["on", "off", "unknown"]
+
+log = logging.getLogger("clicker")
 
 
 def _tcp_connect(ip: str, port: int, timeout: float) -> bool:
@@ -44,8 +47,15 @@ def probe_once(
 
 
 class StatusTracker:
-    def __init__(self, probe: Callable[[], State], clock=lambda: datetime.now(timezone.utc), off_after: int = 1):
+    def __init__(
+        self,
+        probe: Callable[[], State],
+        clock=lambda: datetime.now(timezone.utc),
+        off_after: int = 1,
+        on_change: Callable[[State, datetime], None] | None = None,
+    ):
         self._probe = probe
+        self._on_change = on_change
         self._clock = clock
         self._lock = threading.Lock()
         self._state: State = "unknown"
@@ -67,9 +77,19 @@ class StatusTracker:
                 if self._misses < self._off_after:
                     return
             self._misses = 0
-            if state != self._state or self._since is None:
-                self._state = state
-                self._since = self._clock().isoformat()
+            if state == self._state and self._since is not None:
+                return
+            # Only on <-> off counts: the first check after a restart and a spell without a PC
+            # address would otherwise log the PC turning on or off when nothing happened.
+            changed = {state, self._state} == {"on", "off"}
+            now = self._clock()
+            self._state = state
+            self._since = now.isoformat()
+        if changed and self._on_change:
+            try:
+                self._on_change(state, now)
+            except Exception:
+                log.exception("could not log the PC turning %s", state)
 
     def snapshot(self) -> dict:
         with self._lock:

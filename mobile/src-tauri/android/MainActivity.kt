@@ -12,6 +12,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import java.io.File
 import kotlin.math.ceil
 
 class MainActivity : TauriActivity() {
@@ -41,7 +42,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     web = webView
-    webView.setBackgroundColor(Color.parseColor(if (phoneIsDark()) "#0b0b0d" else "#f2f2f5"))
+    webView.setBackgroundColor(Color.parseColor(if (looksDark()) "#0b0b0d" else "#f2f2f5"))
     ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets -> fit(webView, insets) }
     val installed = Bridge(this, webView).also { bridge = it }.install()
     if (!installed) {
@@ -58,13 +59,13 @@ class MainActivity : TauriActivity() {
   override fun onWebViewHistoryChanged(webView: WebView) {
     super.onWebViewHistoryChanged(webView)
     answerBackFirst()
-    if (!showsSite(webView)) showBars(light = !phoneIsDark())
+    if (!showsSite(webView)) showBars(light = !looksDark())
     ViewCompat.requestApplyInsets(webView)
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
-    web?.let { if (!showsSite(it)) showBars(light = !phoneIsDark()) }
+    web?.let { if (!showsSite(it)) showBars(light = !looksDark()) }
   }
 
   // The newest callback wins, and Tauri adds one after onCreate that goes back a page in the history,
@@ -119,6 +120,19 @@ class MainActivity : TauriActivity() {
     val address = bridge?.address ?: return false
     return webView.url?.startsWith("$address/") == true
   }
+
+  // The theme chosen in Clicker, so the built-in page doesn't flash the phone's own theme first.
+  // Only the site can change it; until it has, the phone's theme is used.
+  private val themeFile by lazy { File(dataDir, "theme.txt") }
+
+  fun savedTheme(): String? =
+    runCatching { themeFile.readText().trim() }.getOrNull()?.takeIf { it == "light" || it == "dark" }
+
+  fun rememberTheme(theme: String?) {
+    if ((theme == "light" || theme == "dark") && theme != savedTheme()) themeFile.writeText(theme)
+  }
+
+  private fun looksDark() = savedTheme()?.let { it == "dark" } ?: phoneIsDark()
 
   private fun phoneIsDark() =
     resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES

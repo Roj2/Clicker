@@ -46,7 +46,7 @@ All routes are under `/api`. Everything except `/health` and `/pair` needs
 | `GET /status` | | `{pc: on/off/unknown, since, busy, cooldownRemaining}` |
 | `POST /power/press` | `{pin, force?}` | 500 ms press |
 | `POST /power/hold` | `{pin, confirm: true}` | 6 s hold (force off) |
-| `GET /audit` | `before, limit ≤ 100, kind = all/power/security` | `{items, nextBefore}` |
+| `GET /audit` | `before, limit ≤ 100, kind = all/power/security/home` | `{items, nextBefore}` |
 | `GET /devices` | | list the paired devices |
 | `POST /devices/{id}/revoke` | `{pin}` | remove a paired device |
 | `POST /pin` | `{currentPin, newPin}` | change the PIN |
@@ -72,3 +72,9 @@ All routes are under `/api`. Everything except `/health` and `/pair` needs
 the PIN is locked. Each row records the device, the time (UTC),
 the IP and country Cloudflare reports, the browser, the result (`ok`, `denied`, `locked`,
 `error`) and a short detail such as `pc_already_on` or `cooldown`.
+
+`pc_on` and `pc_off` come from the status check, not from a device: the Pi writes one when the PC
+really changes between on and off (off only after three missed checks). Its detail is `not_clicker`
+when no press succeeded in the 3 minutes before, which is how a power cut, a crash or the case
+button shows up. Home (`kind=home`) leaves out the expected ones, because the press itself is
+already listed; Activity shows them all.

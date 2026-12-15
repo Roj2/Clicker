@@ -27,6 +27,20 @@ const devices = {
 describe('SettingsScreen', () => {
   afterEach(() => vi.restoreAllMocks())
 
+  it('shows times in 12-hour form until 24-hour is chosen', async () => {
+    vi.spyOn(api, 'devices').mockResolvedValue(devices)
+    renderSettings()
+    const time = (d: Date) => [`${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`,
+      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`]
+    const [twelve, twentyFour] = time(new Date(devices.items[0].createdAt))
+    expect(await screen.findByText(new RegExp(twelve))).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '24-hour' }))
+    expect(screen.getByText(new RegExp(twentyFour))).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '12-hour' }))
+    expect(screen.getByRole('button', { name: '12-hour' })).toHaveAttribute('aria-pressed', 'true')
+    localStorage.clear()
+  })
+
   it('lists this device separately from the others', async () => {
     vi.spyOn(api, 'devices').mockResolvedValue(devices)
     renderSettings()

@@ -12,7 +12,7 @@ export function RecentList({ refreshKey }: { refreshKey: unknown }) {
 
   useEffect(() => {
     let live = true
-    api.audit({ limit: 3 }).then((r) => live && setItems(r.items)).catch(() => live && setItems([]))
+    api.audit({ limit: 3, kind: 'home' }).then((r) => live && setItems(r.items)).catch(() => live && setItems([]))
     return () => {
       live = false
     }

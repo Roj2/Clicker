@@ -174,7 +174,7 @@ def audit_page(
     ctx: DeviceCtx,
     before: Annotated[int | None, Query(ge=1)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
-    kind: Literal["all", "power", "security"] = "all",
+    kind: Literal["all", "power", "security", "home"] = "all",
 ):
     rows = audit.page(request.app.state.conn, before=before, limit=limit + 1, kind=kind)
     items = rows[:limit]

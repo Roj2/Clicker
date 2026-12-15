@@ -5,6 +5,7 @@ import { Button } from '../../components/Button'
 import { PinSheet } from '../../components/PinSheet'
 import { Segmented } from '../../components/Segmented'
 import { api, ApiError, type DeviceInfo } from '../../lib/api'
+import { setHourCycle, useHourCycle, type HourCycle } from '../../lib/clock'
 import { dayLabel, formatTime } from '../../lib/format'
 import { callNative, isNative } from '../../lib/native'
 import { useSession } from '../../lib/session'
@@ -26,6 +27,7 @@ const when = (iso: string) => `${dayLabel(iso)} ${formatTime(iso)}`
 export function SettingsScreen() {
   const { signOut } = useSession()
   const { mode, setMode } = useTheme()
+  const cycle = useHourCycle()
   const [devices, setDevices] = useState<DeviceInfo[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [removing, setRemoving] = useState<DeviceInfo | null>(null)
@@ -107,6 +109,10 @@ export function SettingsScreen() {
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <span className="text-[16px]">Theme</span>
           <Segmented<ThemeMode> size="sm" label="Theme" value={mode} onChange={setMode} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-separator px-4 py-2.5">
+          <span className="text-[16px]">Time</span>
+          <Segmented<HourCycle> size="sm" label="Time format" value={cycle} onChange={setHourCycle} options={[{ value: 12, label: '12-hour' }, { value: 24, label: '24-hour' }]} />
         </div>
       </Group>
 

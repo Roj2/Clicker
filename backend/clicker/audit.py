@@ -4,6 +4,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 POWER_ACTIONS = ("power_press", "power_hold")
+PC_ACTIONS = ("pc_on", "pc_off")
+# A press is "from Clicker" if the PC changes within this time. Windows can take over a minute to
+# shut down, and the Pi notices "off" only after three missed checks.
+PRESS_WINDOW = timedelta(minutes=3)
 
 
 @dataclass
@@ -47,25 +51,39 @@ def page(
     *,
     before: int | None,
     limit: int,
-    kind: Literal["all", "power", "security"] = "all",
+    kind: Literal["all", "power", "security", "home"] = "all",
 ) -> list[AuditEntry]:
     where, args = [], []
     if before is not None:
         where.append("id < ?")
         args.append(before)
-    marks = ",".join("?" * len(POWER_ACTIONS))
+    power = POWER_ACTIONS + PC_ACTIONS
+    marks = ",".join("?" * len(power))
     if kind == "power":
         where.append(f"action IN ({marks})")
-        args.extend(POWER_ACTIONS)
+        args.extend(power)
     elif kind == "security":
         where.append(f"action NOT IN ({marks})")
-        args.extend(POWER_ACTIONS)
+        args.extend(power)
+    elif kind == "home":
+        where.append("NOT (action IN (?, ?) AND detail IS NULL)")
+        args.extend(PC_ACTIONS)
     sql = "SELECT * FROM audit"
     if where:
         sql += " WHERE " + " AND ".join(where)
     sql += " ORDER BY id DESC LIMIT ?"
     args.append(limit)
     return [AuditEntry(**dict(r)) for r in conn.execute(sql, args)]
+
+
+def pc_changed(conn: sqlite3.Connection, state: str, at: datetime) -> None:
+    since = (at - PRESS_WINDOW).astimezone(timezone.utc).isoformat()
+    marks = ",".join("?" * len(POWER_ACTIONS))
+    pressed = conn.execute(
+        f"SELECT 1 FROM audit WHERE action IN ({marks}) AND result = 'ok' AND at >= ? LIMIT 1",
+        (*POWER_ACTIONS, since),
+    ).fetchone()
+    record(conn, action=f"pc_{state}", result="ok", detail=None if pressed else "not_clicker", at=at)
 
 
 def prune(conn: sqlite3.Connection, *, now: datetime, max_rows: int = 50_000, max_age_days: int = 365) -> int:

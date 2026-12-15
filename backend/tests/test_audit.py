@@ -55,3 +55,32 @@ def test_prune_by_count(conn):
 def test_audit_has_no_update_path():
     public = {n for n in dir(audit) if not n.startswith("_")}
     assert not {n for n in public if "update" in n or "delete" in n or "edit" in n}
+
+
+def test_pc_change_after_a_press_is_expected(conn):
+    now = datetime(2026, 12, 15, 1, 3, tzinfo=timezone.utc)
+    audit.record(conn, action="power_press", result="ok", detail="forced", at=now - timedelta(seconds=40))
+    audit.pc_changed(conn, "off", now)
+    entry = audit.page(conn, before=None, limit=1)[0]
+    assert (entry.action, entry.result, entry.detail, entry.at) == ("pc_off", "ok", None, now.isoformat())
+
+
+def test_pc_change_without_a_recent_press_is_flagged(conn):
+    now = datetime(2026, 12, 13, 2, 0, tzinfo=timezone.utc)
+    audit.record(conn, action="power_press", result="ok", at=now - timedelta(minutes=4))
+    audit.record(conn, action="power_press", result="denied", at=now - timedelta(seconds=30))
+    audit.pc_changed(conn, "off", now)
+    audit.pc_changed(conn, "on", now)
+    assert [(e.action, e.detail) for e in audit.page(conn, before=None, limit=2)] == [
+        ("pc_on", "not_clicker"), ("pc_off", "not_clicker"),
+    ]
+
+
+def test_home_hides_expected_pc_changes(conn):
+    audit.record(conn, action="power_press", result="ok")
+    audit.record(conn, action="pc_on", result="ok")
+    audit.record(conn, action="pc_off", result="ok", detail="not_clicker")
+    audit.record(conn, action="pair", result="ok")
+    assert [e.action for e in audit.page(conn, before=None, limit=10, kind="home")] == ["pair", "pc_off", "power_press"]
+    assert [e.action for e in audit.page(conn, before=None, limit=10, kind="power")] == ["pc_off", "pc_on", "power_press"]
+    assert [e.action for e in audit.page(conn, before=None, limit=10, kind="security")] == ["pair"]

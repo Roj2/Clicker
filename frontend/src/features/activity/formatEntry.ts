@@ -1,5 +1,5 @@
 import {
-  ArrowPathIcon, CheckCircleIcon, DevicePhoneMobileIcon, ExclamationTriangleIcon, KeyIcon,
+  ArrowPathIcon, CheckCircleIcon, ComputerDesktopIcon, DevicePhoneMobileIcon, ExclamationTriangleIcon, KeyIcon,
   LockClosedIcon, NoSymbolIcon, PowerIcon, XCircleIcon,
 } from '@heroicons/react/24/outline'
 import type { ComponentType, SVGProps } from 'react'
@@ -21,8 +21,12 @@ const ACTIONS: Record<string, { title: string; icon: Icon; security: boolean }> 
   pin_change: { title: 'PIN change', icon: KeyIcon, security: true },
   device_revoke: { title: 'Device removal', icon: DevicePhoneMobileIcon, security: true },
   access_rejected: { title: 'Blocked request', icon: NoSymbolIcon, security: true },
-  service_started: { title: 'Pi service started', icon: ArrowPathIcon, security: false },
+  service_started: { title: 'Clicker started', icon: ArrowPathIcon, security: false },
+  pc_on: { title: 'PC turned on', icon: ComputerDesktopIcon, security: false },
+  pc_off: { title: 'PC turned off', icon: ComputerDesktopIcon, security: false },
 }
+
+const NOTICED = ['pc_on', 'pc_off', 'service_started']
 
 const NEEDS_PIN = ['power_press', 'power_hold', 'pin_change', 'device_revoke']
 
@@ -37,6 +41,7 @@ const REASONS: Record<string, string> = {
   device_revoke: 'While removing a device',
   power_press: 'At power on',
   power_hold: 'At force off',
+  not_clicker: 'Not from Clicker',
 }
 
 export interface FormattedEntry {
@@ -57,7 +62,9 @@ export function formatEntry(e: AuditEntry): FormattedEntry {
   let title = e.action === 'power_press' && e.detail === 'forced' ? 'Shut down' : meta.title
   const refused = NEEDS_PIN.includes(e.action) && e.result !== 'ok'
   if (refused) title = `${title} — refused`
-  const tone: Tone = refused || e.result === 'error' ? 'danger' : meta.security ? 'warn' : e.action === 'service_started' ? 'neutral' : 'ok'
+  const tone: Tone = refused || e.result === 'error' ? 'danger'
+    : meta.security || e.detail === 'not_clicker' ? 'warn'
+    : e.action === 'service_started' ? 'neutral' : 'ok'
   const source = deviceLabel(e) ?? e.ip
   const reason = e.detail && e.detail !== 'forced' ? (REASONS[e.detail] ?? e.detail) : null
   return { title, icon: meta.icon, tone, time: formatTime(e.at), source, reason }
@@ -68,7 +75,7 @@ const RESULTS: Record<AuditEntry['result'], string> = { ok: 'Done', denied: 'Ref
 export function entryDetails(e: AuditEntry, now = new Date()): { label: string; value: string }[] {
   const rows: [string, string | null][] = [
     ['When', `${dayLabel(e.at, now)} at ${formatTime(e.at)}`],
-    ['Result', RESULTS[e.result]],
+    ['Result', NOTICED.includes(e.action) ? null : RESULTS[e.result]],
     ['Details', formatEntry(e).reason],
     ['Device', deviceLabel(e)],
     ['Country', e.country && countryName(e.country)],

@@ -25,6 +25,19 @@ describe('HomeScreen', () => {
     vi.restoreAllMocks()
   })
 
+  it('says Checking until the first status arrives, never Power on', async () => {
+    vi.spyOn(api, 'status').mockReturnValue(new Promise(() => {}))
+    await renderHome()
+    expect(screen.queryByText('Power on')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Checking…').length).toBeGreaterThan(0)
+  })
+
+  it('Recent leaves out the PC turning on or off after a press', async () => {
+    vi.spyOn(api, 'status').mockResolvedValue(status('on'))
+    await renderHome()
+    expect(api.audit).toHaveBeenCalledWith({ limit: 3, kind: 'home' })
+  })
+
   it.each([
     { opened: 'off', then: 'on', button: 'Power on', title: 'Turn on your PC?', force: false },
     { opened: 'on', then: 'off', button: 'Shut down', title: 'Shut down your PC?', force: true },

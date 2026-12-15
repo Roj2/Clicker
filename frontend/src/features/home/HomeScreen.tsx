@@ -98,7 +98,7 @@ export function HomeScreen() {
           <span className="text-[14px] text-muted">{phase === 'idle' ? formatSince(status?.since ?? null) : ''}</span>
         </div>
 
-        <PowerButton visual={visual} label={cooldown && phase === 'idle' ? `Ready in ${cooldown} s` : label} disabled={blocked} onPress={() => { setShutDown(isOn); setSheet('press') }} />
+        <PowerButton visual={visual} label={!status ? 'Checking…' : cooldown && phase === 'idle' ? `Ready in ${cooldown} s` : label} disabled={blocked} onPress={() => { setShutDown(isOn); setSheet('press') }} />
 
         {pc === 'unknown' && status && phase === 'idle' && (
           <p className="-mt-2 text-center text-[14px] text-muted">Can’t see the PC, so its state is unknown.</p>

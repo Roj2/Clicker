@@ -186,6 +186,9 @@ During the force-off checks the meter beeped "tit … tiiiit" although the Pi's 
 unbroken hold; touching the probes together gave the same stutter, so it was the **meter's low
 battery**, not the relay. A weak meter battery is the first thing to rule out if this happens.
 
+**Retest with a new meter (UNI-T UT890C):** every check beeped without a break, which confirms the
+stutter came from the old meter.
+
 ## Connecting to the PC
 
 ![Relay and case button sharing the motherboard power switch](images/pc-power-splitter.svg)
@@ -217,4 +220,18 @@ labelled POWER SW), the same pitch as the motherboard header, so standard Dupont
 6. Plug the PSU back in and switch it on. Press the **case button** once: the PC should start as
    usual. Shut it down from Windows.
 7. Then one supervised **Power on** from the app.
+
+### First weeks on the PC — 2026-12-12 to 2026-12-15
+
+Every press from the phone was compared with Windows' System event log:
+
+| Press | Windows | Result |
+|---|---|---|
+| Power on (7 times) | started 15–20 s later | pass |
+| Shut down (4 times) | clean shutdown started by the power button within 5 s | pass |
+| Force off | stopped without shutting down (Kernel-Power 41, as expected) | pass |
+
+Windows also logged five unexpected shutdowns with no press near them, and the Pi restarted at the
+same times: house power cuts, not Clicker. The activity log now shows these as **PC turned off ·
+Not from Clicker**.
 

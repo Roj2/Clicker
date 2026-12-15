@@ -6,6 +6,26 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
+### Added
+
+- The activity log shows when the PC turned on or off, as seen by the Pi. If no press came from
+  Clicker just before, the entry says "Not from Clicker", which is how a power cut or a crash shows up.
+- Times show as 12-hour (2:05 PM) by default. Settings → Appearance → Time switches to 24-hour.
+
+### Changed
+
+- Home's Recent list leaves out the PC turning on or off after a press, because the press is
+  already there. Unexpected changes still show.
+- "Pi service started" is now "Clicker started".
+- The app's own Connecting and address screens follow the theme chosen in Clicker instead of the
+  phone's, so they no longer switch from dark to light.
+
+### Fixed
+
+- The power button no longer says "Power on" for a moment while the status is still loading.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

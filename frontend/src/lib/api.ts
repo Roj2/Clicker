@@ -1,7 +1,7 @@
 import { clearToken, getToken } from './token'
 
 export type PcState = 'on' | 'off' | 'unknown'
-export type AuditKind = 'all' | 'power' | 'security'
+export type AuditKind = 'all' | 'power' | 'security' | 'home'
 
 export interface Status {
   pc: PcState

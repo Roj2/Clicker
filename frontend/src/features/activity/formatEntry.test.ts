@@ -19,10 +19,22 @@ describe('formatEntry', () => {
     ['device_revoked', 'Device removed'],
     ['pin_changed', 'PIN changed'],
     ['access_rejected', 'Blocked request'],
-    ['service_started', 'Pi service started'],
+    ['service_started', 'Clicker started'],
+    ['pc_on', 'PC turned on'],
+    ['pc_off', 'PC turned off'],
     ['something_new', 'something_new'],
   ])('%s → %s', (action, title) => {
     expect(formatEntry(e({ action })).title).toBe(title)
+  })
+
+  it('the PC turning off after a press is a plain entry from the Pi', () => {
+    const f = formatEntry(e({ action: 'pc_off', deviceId: null, deviceName: null, ip: null, country: null }))
+    expect([f.tone, f.reason, f.source]).toEqual(['ok', null, null])
+  })
+
+  it('the PC turning off without a press stands out', () => {
+    const f = formatEntry(e({ action: 'pc_off', deviceId: null, deviceName: null, ip: null, country: null, detail: 'not_clicker' }))
+    expect([f.title, f.tone, f.reason]).toEqual(['PC turned off', 'warn', 'Not from Clicker'])
   })
 
   it('a forced press while on reads as Shut down', () => {
@@ -42,7 +54,7 @@ describe('formatEntry', () => {
   })
 
   it('a row names the device and the time', () => {
-    expect(formatEntry(base)).toMatchObject({ source: 'Pixel 8', time: '14:02' })
+    expect(formatEntry(base)).toMatchObject({ source: 'Pixel 8', time: '2:02 PM' })
   })
 
   it('a row without a device falls back to the IP', () => {
@@ -57,11 +69,16 @@ describe('formatEntry', () => {
 })
 
 describe('entryDetails', () => {
+  it('events the Pi only noticed have no result', () => {
+    const labels = entryDetails(e({ action: 'pc_off', deviceName: null, ip: null, country: null, detail: 'not_clicker' })).map((r) => r.label)
+    expect(labels).toEqual(['When', 'Details'])
+  })
+
   const now = new Date(2026, 11, 6, 15, 0)
 
   it('lists everything known about the entry', () => {
     expect(entryDetails(e({ result: 'denied', detail: 'cooldown', userAgent: 'Chrome' }), now)).toEqual([
-      { label: 'When', value: 'Today at 14:02' },
+      { label: 'When', value: 'Today at 2:02 PM' },
       { label: 'Result', value: 'Refused' },
       { label: 'Details', value: 'Pressed again too soon' },
       { label: 'Device', value: 'Pixel 8' },
@@ -72,7 +89,7 @@ describe('entryDetails', () => {
   })
 
   it('leaves out what is missing', () => {
-    const rows = entryDetails(e({ action: 'service_started', deviceName: null, ip: null, country: null }), now)
+    const rows = entryDetails(e({ action: 'pair', deviceId: null, deviceName: null, ip: null, country: null }), now)
     expect(rows.map((r) => r.label)).toEqual(['When', 'Result'])
   })
 })

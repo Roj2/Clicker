@@ -1,17 +1,31 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setHourCycle } from './clock'
 import { browserName, countryName, formatSince, formatTime } from './format'
+
+afterEach(() => localStorage.clear())
 
 const now = new Date(2026, 11, 6, 15, 0)
 
 describe('formatSince', () => {
-  it('today shows the time', () => expect(formatSince(new Date(2026, 11, 6, 9, 12).toISOString(), now)).toBe('since 09:12'))
-  it('yesterday says so', () => expect(formatSince(new Date(2026, 11, 5, 23, 40).toISOString(), now)).toBe('since yesterday 23:40'))
+  it('today shows the time', () => expect(formatSince(new Date(2026, 11, 6, 9, 12).toISOString(), now)).toBe('since 9:12 AM'))
+  it('yesterday says so', () => expect(formatSince(new Date(2026, 11, 5, 23, 40).toISOString(), now)).toBe('since yesterday 11:40 PM'))
   it('older shows the date', () => expect(formatSince(new Date(2026, 11, 1, 8, 0).toISOString(), now)).toBe('since Dec 1'))
   it('null is empty', () => expect(formatSince(null, now)).toBe(''))
 })
 
 describe('formatTime', () => {
-  it('24-hour time', () => expect(formatTime(new Date(2026, 11, 6, 7, 5).toISOString())).toBe('07:05'))
+  it.each([
+    [7, 5, '7:05 AM'], [0, 5, '12:05 AM'], [12, 0, '12:00 PM'], [23, 59, '11:59 PM'],
+  ])('12-hour by default: %i:%i → %s', (h, m, text) => expect(formatTime(new Date(2026, 11, 6, h, m).toISOString())).toBe(text))
+
+  it('24-hour when chosen, and back', () => {
+    const at = new Date(2026, 11, 6, 7, 5).toISOString()
+    setHourCycle(24)
+    expect(formatTime(at)).toBe('07:05')
+    setHourCycle(12)
+    expect(formatTime(at)).toBe('7:05 AM')
+    expect(localStorage.getItem('clicker.clock')).toBeNull()
+  })
 })
 
 describe('countryName', () => {

@@ -60,13 +60,17 @@ def create_app(config: Config, *, relay=None, tracker=None, clock=time.monotonic
             config.gpio_pin, max_ms=config.max_ms, cooldown_s=config.cooldown_s, clock=clock,
             pin_factory=MockFactory(), on_pulse=record_pulse(pulses, sim_pc),
         )
-        tracker = tracker or StatusTracker(sim_pc.state)
+        tracker = tracker or StatusTracker(sim_pc.state, on_change=lambda state, at: audit.pc_changed(conn, state, at))
     if relay is None:
         from .relay import Relay
 
         relay = Relay(config.gpio_pin, max_ms=config.max_ms, cooldown_s=config.cooldown_s, clock=clock)
     if tracker is None:
-        tracker = StatusTracker(lambda: probe_once(current_pc_ip(conn, config)), off_after=3)
+        tracker = StatusTracker(
+            lambda: probe_once(current_pc_ip(conn, config)),
+            off_after=3,
+            on_change=lambda state, at: audit.pc_changed(conn, state, at),
+        )
     probe_interval = 1 if config.sim else 10
     if access_verifier is None and config.access_enabled:
         access_verifier = AccessVerifier(config.access_team_domain, config.access_aud)

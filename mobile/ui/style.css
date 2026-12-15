@@ -12,8 +12,24 @@
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--inset-bottom, 0px));
 }
 
+/* data-theme is Clicker's own choice, sent by the app; without one the phone's theme applies. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --surface: #17171a;
+  --text: #f4f4f6;
+  --muted: #9a9aa3;
+  --accent: #6b9bff;
+  --on: #34c776;
+  --danger: #ff5a4a;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #0b0b0d;
     --surface: #17171a;
     --text: #f4f4f6;
@@ -22,6 +38,11 @@
     --on: #34c776;
     --danger: #ff5a4a;
   }
+}
+
+/* Hidden until the theme is known, so the page never shows in the wrong one first. */
+:root:not([data-ready]) main {
+  visibility: hidden;
 }
 
 * {
