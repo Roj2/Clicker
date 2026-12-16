@@ -36,7 +36,7 @@ from it, at your own risk.
 - 📱 **Pairing, not passwords.** `clicker pair` on the Pi prints a one-time code; each phone or
   browser gets its own token that can be removed from Settings.
 - 🧾 **Activity log.** Every press, wrong PIN, pairing and removal, and when the PC really turned
-  on or off (power cuts included). Filter by power or security,
+  on or off, even when it wasn't Clicker. Filter by power or security,
   and tap an entry for the device, IP, country and browser.
 - 🌗 **Light, dark or system theme**, built mobile-first with Heroicons.
 
@@ -66,7 +66,7 @@ Phone ──HTTPS──▶ Cloudflare Access (email code) ──Tunnel──▶ 
 | Pi hardening (key-only SSH, firewall, auto-updates) | ✅ applied |
 | Relay connected to the PC's power switch | ✅ working ([results](docs/hardware.md#first-weeks-on-the-pc--2026-12-12-to-2026-12-15)) |
 | Cloudflare Tunnel + Access, phone over mobile data | ✅ working |
-| Android app ([guide](docs/android.md)) | ✅ working, tested on a phone (0.2.0) |
+| Android app ([guide](docs/android.md)) | ✅ working, tested on a phone |
 
 ## Docs
 

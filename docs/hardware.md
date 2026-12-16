@@ -243,6 +243,6 @@ Every press from the phone was compared with Windows' System event log:
 | Force off | stopped without shutting down (Kernel-Power 41, as expected) | pass |
 
 Windows also logged five unexpected shutdowns with no press near them, and the Pi restarted at the
-same times: house power cuts, not Clicker. The activity log now shows these as **PC turned off ·
-Not from Clicker**.
+same times: house power cuts, not Clicker. The Pi lost power too, so the activity log shows a cut
+like this only as **Clicker started** when the power comes back.
 

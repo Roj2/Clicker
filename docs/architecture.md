@@ -75,6 +75,7 @@ the IP and country Cloudflare reports, the browser, the result (`ok`, `denied`, 
 
 `pc_on` and `pc_off` come from the status check, not from a device: the Pi writes one when the PC
 really changes between on and off (off only after three missed checks). Its detail is `not_clicker`
-when no press succeeded in the 3 minutes before, which is how a power cut, a crash or the case
-button shows up. Home (`kind=home`) leaves out the expected ones, because the press itself is
-already listed; Activity shows them all.
+when no press succeeded in the 3 minutes before, which is how a crash, the case button or a shutdown
+from Windows shows up. A power cut turns the Pi off too, and its first check after starting is never
+logged, so a power cut shows only as `service_started`. Home (`kind=home`) leaves out the
+expected ones, because the press itself is already listed; Activity shows them all.

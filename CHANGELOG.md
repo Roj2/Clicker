@@ -41,7 +41,9 @@ All notable changes to Clicker are recorded here. The format follows
 ### Added
 
 - The activity log shows when the PC turned on or off, as seen by the Pi. If no press came from
-  Clicker just before, the entry says "Not from Clicker", which is how a power cut or a crash shows up.
+  Clicker just before, the entry says "Not from Clicker", which is how a crash, the case button or a
+  shutdown from Windows shows up. (A power cut turns the Pi off too, so it only shows as Clicker
+  starting again.)
 - Times show as 12-hour (2:05 PM) by default. Settings → Appearance → Time switches to 24-hour.
 
 ### Changed

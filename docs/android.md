@@ -64,6 +64,7 @@ Then, for each release:
 2. `npm run bump 0.2.0` sets that version for the Pi service, the website and the app.
 3. `npm run apk`, then install it on a phone and test it.
 4. Commit, then `git tag -a v0.2.0 -m "Clicker v0.2.0"`.
-5. `git push origin master v0.2.0`. The workflow builds the APK and publishes the release.
+5. `git push origin master`, then `git push origin v0.2.0` as a separate push. The workflow builds
+   the APK and publishes the release. Pushing both in one command can skip the release workflow.
 
 If the key is missing or wrong, the workflow stops. It never signs with a temporary key.
