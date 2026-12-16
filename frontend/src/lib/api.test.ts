@@ -68,4 +68,16 @@ describe('api', () => {
     const err = await api.status().catch((e) => e)
     expect(err).toMatchObject({ code: 'http_502', status: 502 })
   })
+
+  it.each([502, 503, 504, 530])('a non-JSON %i says the Pi may be restarting', async (status) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response('<html>error</html>', { status }))
+    const err = await api.status().catch((e) => e)
+    expect(err.message).toBe("Can't reach the Pi right now. It may be restarting. Try again in a minute.")
+  })
+
+  it('a non-JSON error that is not a server error gets a general message', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response('<html>403</html>', { status: 403 }))
+    const err = await api.status().catch((e) => e)
+    expect(err.message).toBe('Something went wrong on the way to the Pi. Try again in a moment.')
+  })
 })

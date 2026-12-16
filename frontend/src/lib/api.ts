@@ -75,7 +75,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   const err = data && typeof data.error === 'string'
     ? new ApiError(data.error, res.status, data.message ?? 'Something went wrong.', { retryAfter: data.retryAfter, remaining: data.remaining })
-    : new ApiError(`http_${res.status}`, res.status, 'The Pi answered unexpectedly. Try again in a moment.')
+    : new ApiError(`http_${res.status}`, res.status, res.status >= 500
+      // Cloudflare answers with its own page when the Pi or the Clicker service is down, e.g. while it reboots.
+      ? "Can't reach the Pi right now. It may be restarting. Try again in a minute."
+      : 'Something went wrong on the way to the Pi. Try again in a moment.')
 
   if (err.code === 'device_unauthorized') {
     clearToken()

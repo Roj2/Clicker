@@ -6,6 +6,16 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-16
+
+### Changed
+
+- When Cloudflare answers because the Pi can't be reached (for example while it restarts), the app
+  now says "Can't reach the Pi right now. It may be restarting. Try again in a minute." instead of
+  "The Pi answered unexpectedly."
+- License texts on the Open-source licenses page read as normal paragraphs. They used to break
+  into ragged half-lines on a phone screen.
+
 ## [0.2.2] - 2026-12-16
 
 ### Added

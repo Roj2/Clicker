@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { PageTitle } from '../../app/PageTitle'
 import { Button } from '../../components/Button'
 import { Group } from '../../components/Group'
+import { reflow } from './reflow'
 
 interface Package { name: string; version: string; license: string; text: number | null }
 interface Licenses { texts: string[]; groups: { title: string; packages: Package[] }[] }
@@ -22,7 +23,7 @@ function PackageRow({ pkg, text }: { pkg: Package; text: string | null }) {
       {open && (text === null
         ? <p className="px-4 pb-3 text-[13px] text-muted">No license text included</p>
         // Focusable so a keyboard can scroll a long text inside its box.
-        : <pre tabIndex={0} role="region" aria-label={`${pkg.name} license`} className="mx-4 mb-3 max-h-72 overflow-auto rounded-md bg-bg p-3 text-[12px] leading-relaxed whitespace-pre-wrap text-muted">{text}</pre>)}
+        : <pre tabIndex={0} role="region" aria-label={`${pkg.name} license`} className="mx-4 mb-3 max-h-72 overflow-auto rounded-md bg-bg p-3 font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-muted">{reflow(text)}</pre>)}
     </li>
   )
 }
