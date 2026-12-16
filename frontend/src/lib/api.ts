@@ -61,7 +61,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   try {
     res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
   } catch {
-    throw new ApiError('network', 0, 'Pi unreachable. Is it powered and online?')
+    // If the Pi is down, Cloudflare still answers, so a failed fetch means the phone's own connection.
+    throw new ApiError('network', 0, navigator.onLine
+      ? "Can't reach Clicker. Check your phone's internet connection. If it works, your Pi may be off or offline."
+      : "No internet connection. Check your phone's Wi-Fi or mobile data.")
   }
 
   const data = await res.json().catch(() => null)

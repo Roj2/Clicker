@@ -43,8 +43,10 @@ export function useStatus() {
   useEffect(() => {
     alive.current = true
     tick()
+    window.addEventListener('online', tick)
     return () => {
       alive.current = false
+      window.removeEventListener('online', tick)
       if (timer.current) clearTimeout(timer.current)
     }
   }, [tick])

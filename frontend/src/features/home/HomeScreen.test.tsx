@@ -55,7 +55,7 @@ describe('HomeScreen', () => {
 
   it('says the press may have worked when the connection drops', async () => {
     vi.spyOn(api, 'status').mockResolvedValue(status('off'))
-    vi.spyOn(api, 'press').mockRejectedValue(new ApiError('network', 0, 'Pi unreachable.'))
+    vi.spyOn(api, 'press').mockRejectedValue(new ApiError('network', 0, 'No internet connection.'))
     await renderHome()
     fireEvent.click(screen.getByRole('button', { name: 'Power on' }))
     await typePin()

@@ -63,6 +63,20 @@ describe('api', () => {
     expect(err).toMatchObject({ code: 'network', status: 0 })
   })
 
+  it('a network failure while the phone is offline says to check its connection', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const err = await api.status().catch((e) => e)
+    expect(err.message).toBe("No internet connection. Check your phone's Wi-Fi or mobile data.")
+  })
+
+  it('a network failure while the phone is online matches the start screen', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    globalThis.fetch = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    const err = await api.status().catch((e) => e)
+    expect(err.message).toBe("Can't reach Clicker. Check your phone's internet connection. If it works, your Pi may be off or offline.")
+  })
+
   it('a non-JSON error (e.g. a proxy page) still becomes ApiError', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue(new Response('<html>502</html>', { status: 502 }))
     const err = await api.status().catch((e) => e)

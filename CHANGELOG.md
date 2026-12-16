@@ -6,6 +6,16 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-16
+
+### Changed
+
+- When the phone loses its connection while Clicker is open, Home now says "No internet
+  connection. Check your phone's Wi-Fi or mobile data." (or, when the phone is online but still
+  can't connect, the same advice as the start screen) instead of blaming the Pi with "Pi
+  unreachable. Is it powered and online?"
+- Home checks the Pi again as soon as the phone is back online, so the message clears right away.
+
 ## [0.2.3] - 2026-12-16
 
 ### Changed
