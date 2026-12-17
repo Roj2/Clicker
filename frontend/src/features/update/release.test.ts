@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isNewer, readCheck } from './release'
+import { BusyError, isNewer, readCheck } from './release'
 
 describe('isNewer', () => {
   it.each([
@@ -35,5 +35,16 @@ describe('readCheck', () => {
   it('turns a failed lookup into an error', () => {
     expect(() => readCheck('{"current":"0.2.4","error":"offline"}')).toThrow()
     expect(() => readCheck(null)).toThrow()
+  })
+  it('reports when GitHub is busy and until when', () => {
+    const error = (() => {
+      try {
+        readCheck('{"current":"0.2.6","error":"busy","retryAt":1797529982}')
+      } catch (e) {
+        return e
+      }
+    })()
+    expect(error).toBeInstanceOf(BusyError)
+    expect((error as BusyError).retryAt).toBe(1797529982_000)
   })
 })

@@ -6,6 +6,15 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-18
+
+### Changed
+
+- Software update shows the circling-arrows icon when tapping it checks again, and keeps the chevron
+  for when an update is ready to open.
+- When GitHub's hourly limit for your internet connection is used up, Software update says how many
+  minutes to wait instead of "Couldn't check for updates".
+
 ## [0.2.6] - 2026-12-18
 
 ### Fixed

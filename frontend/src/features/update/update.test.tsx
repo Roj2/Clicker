@@ -84,4 +84,14 @@ describe('app updates', () => {
     fireEvent.click(check)
     expect(await screen.findByText("Couldn't check for updates. Try again later.")).toBeInTheDocument()
   })
+  it('says how long to wait when GitHub is busy', async () => {
+    let busy = false
+    const retryAt = Math.floor(Date.now() / 1000) + 11 * 60 + 30
+    fakeNative(() => ({ ok: true, value: busy ? JSON.stringify({ current: '0.2.6', error: 'busy', retryAt }) : JSON.stringify({ current: '0.2.6', latest: 'v0.2.6', apk: true }) }))
+    renderApp()
+    const check = await screen.findByRole('button', { name: /Software update/ })
+    busy = true
+    fireEvent.click(check)
+    expect(await screen.findByText('GitHub is busy. Try again in 12 minutes.')).toBeInTheDocument()
+  })
 })

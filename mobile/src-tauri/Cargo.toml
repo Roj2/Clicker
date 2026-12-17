@@ -1,6 +1,6 @@
 [package]
 name = "clicker"
-version = "0.2.6"
+version = "0.2.7"
 description = "Android app for Clicker, a remote power button for a home PC."
 authors = ["Roji"]
 license = "MIT"

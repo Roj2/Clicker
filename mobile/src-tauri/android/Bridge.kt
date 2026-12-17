@@ -114,7 +114,16 @@ class Bridge(private val activity: MainActivity, private val web: WebView) {
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         // GitHub refuses requests without a User-Agent.
         conn.setRequestProperty("User-Agent", "Clicker-Android")
-        check(conn.responseCode == 200) { "GitHub answered ${conn.responseCode}" }
+        val code = conn.responseCode
+        if (code == 403 || code == 429) {
+          // GitHub allows 60 checks an hour per internet connection, shared by every device on it.
+          val retryAfter = conn.getHeaderField("Retry-After")?.toLongOrNull()
+          val reset = conn.getHeaderField("X-RateLimit-Reset")?.toLongOrNull()
+            ?.takeIf { conn.getHeaderField("X-RateLimit-Remaining") == "0" }
+          val retryAt = retryAfter?.let { System.currentTimeMillis() / 1000 + it } ?: reset
+          if (retryAt != null) return answer.put("error", "busy").put("retryAt", retryAt).toString()
+        }
+        check(code == 200) { "GitHub answered $code" }
         val release = JSONObject(readCapped(conn))
         val tag = release.getString("tag_name")
         val assets = release.getJSONArray("assets")

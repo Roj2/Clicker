@@ -20,8 +20,9 @@ pairing belongs to the old address.
 
 From 0.2.5 the app checks GitHub for a newer release each time it opens. When one is out, the
 **Settings** tab and **Settings → About → Software update** get a red badge, and the row says which
-version you have and which is ready. When there's no badge, tapping **Software update** checks right
-away.
+version you have and which is ready. When there's no badge, the row shows the circling-arrows icon,
+and tapping it checks right away. GitHub answers 60 checks an hour per internet connection, shared by
+every device on it; when they're used up, the row says how many minutes to wait.
 
 Tap **Software update**, then **Download**. Your phone's browser downloads the APK: when it's done, tap
 **Open**, then **Install**. The first time, Android asks you to allow your browser to install apps.
