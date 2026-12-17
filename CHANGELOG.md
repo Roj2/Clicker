@@ -6,6 +6,13 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-18
+
+### Fixed
+
+- Scrolling to the bottom of Settings no longer lifts the tab bar and leaves an empty strip under it.
+  Two labels meant for screen readers made the whole page taller than the screen.
+
 ## [0.2.5] - 2026-12-18
 
 ### Added

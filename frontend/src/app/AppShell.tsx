@@ -28,7 +28,9 @@ export function AppShell() {
   return (
     <UpdateProvider>
       <div className="flex h-full flex-col pt-[var(--safe-top)]">
-        <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
+        {/* relative: screen-reader-only labels are absolutely positioned, and without a positioned
+            parent they sit against the page and make it scroll, which lifts the tab bar. */}
+        <main ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
           <div className="mx-auto max-w-md px-5 pt-3 pb-8">
             <Outlet />
           </div>
