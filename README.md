@@ -39,6 +39,8 @@ from it, at your own risk.
   on or off, even when it wasn't Clicker. Filter by power or security,
   and tap an entry for the device, IP, country and browser.
 - 🌗 **Light, dark or system theme**, built mobile-first with Heroicons.
+- 🤖 **Android app** that keeps the pairing in the phone's secure storage and tells you when a new
+  version is out ([guide](docs/android.md)).
 
 ## How it works
 

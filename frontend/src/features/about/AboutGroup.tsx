@@ -3,9 +3,10 @@ import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Group } from '../../components/Group'
 import { callNative, isNative } from '../../lib/native'
+import { useUpdate } from '../update/useUpdate'
 import { LINKS, type LinkKey } from './links'
-
-const row = 'flex min-h-12 w-full items-center gap-3 px-4 text-left text-[16px] [&+&]:border-t [&+&]:border-separator'
+import { row } from './row'
+import { UpdateRows } from './UpdateRows'
 
 function Outside({ to, label, children }: { to: LinkKey; label: string; children?: ReactNode }) {
   // The app's web view can't open a new tab, so it asks the app to hand the link to the browser.
@@ -25,12 +26,15 @@ function Outside({ to, label, children }: { to: LinkKey; label: string; children
 }
 
 export function AboutGroup() {
+  const { supported } = useUpdate()
   return (
     <Group title="About">
       <div className={`${row} justify-between`}>
-        <span>Version</span>
+        {/* In the app the Pi and the app can differ; a browser only ever has the Pi's. */}
+        <span>{supported ? 'Pi version' : 'Version'}</span>
         <span className="text-muted">{import.meta.env.VITE_APP_VERSION ?? 'dev'}</span>
       </div>
+      {supported && <UpdateRows />}
       <Outside to="author" label="Author">Rogie Tacder</Outside>
       <Outside to="source" label="Source code">GitHub</Outside>
       <Outside to="license" label="License">MIT</Outside>

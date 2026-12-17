@@ -79,5 +79,6 @@ cd ../qa && npm install && node qa-clicker-e2e.js
 
 `.github/workflows/test.yml` runs on pull requests and on pushes to `master` (documentation-only
 changes are skipped): backend tests on Python 3.11 and 3.13, frontend lint, tests and build on
-Node 24, ShellCheck on the scripts, and a check for known vulnerabilities in the dependencies. It
+Node 24, ShellCheck on the scripts, and a check for known vulnerabilities in the Python, npm and
+Rust (the Android app's) dependencies. It
 uses no secrets and never touches the Pi; deploying stays a manual `scripts/deploy.sh`.

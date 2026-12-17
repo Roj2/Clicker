@@ -18,7 +18,19 @@ pairing belongs to the old address.
 
 ## Update it
 
-Install the new APK over the old one. The address, login and pairing stay.
+From 0.2.5 the app checks GitHub for a newer release each time it opens. When one is out, the
+**Settings** tab and **Settings → About → Software update** get a red badge, and the row says which
+version you have and which is ready. When there's no badge, tapping **Software update** checks right
+away.
+
+Tap **Software update**, then **Download**. Your phone's browser downloads the APK: when it's done, tap
+**Open**, then **Install**. The first time, Android asks you to allow your browser to install apps.
+If the browser says the file might be harmful, tap **Download anyway**. The address, login and
+pairing stay.
+
+The app only offers a release once its APK is attached, and it never installs anything itself. Apps
+older than 0.2.5 can't check, so install 0.2.5 by hand: download it from the Releases page and
+install it over the old one, as above.
 
 If Android says the app was not installed or conflicts with another one, the new APK was signed with a
 different key. Uninstalling first works, but you must pair again, and the code comes from the Pi.

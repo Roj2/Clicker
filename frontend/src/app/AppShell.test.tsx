@@ -44,6 +44,6 @@ describe('AppShell', () => {
     renderAt('/')
     act(() => { window.dispatchEvent(new Event(LOGIN_EXPIRED_EVENT)) })
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
-    expect(app.sent.map((s) => s.type)).toEqual(['reconnect'])
+    expect(app.sent.map((s) => s.type)).toEqual(['checkUpdate', 'reconnect'])
   })
 })

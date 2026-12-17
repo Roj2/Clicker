@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { UpdateProvider } from '../features/update/UpdateProvider'
 import { onBack } from '../lib/back'
 import { useSession } from '../lib/session'
 import { LoginExpired } from './LoginExpired'
@@ -25,13 +26,15 @@ export function AppShell() {
   if (loginExpired) return <LoginExpired />
 
   return (
-    <div className="flex h-full flex-col pt-[var(--safe-top)]">
-      <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
-        <div className="mx-auto max-w-md px-5 pt-3 pb-8">
-          <Outlet />
-        </div>
-      </main>
-      <TabBar />
-    </div>
+    <UpdateProvider>
+      <div className="flex h-full flex-col pt-[var(--safe-top)]">
+        <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
+          <div className="mx-auto max-w-md px-5 pt-3 pb-8">
+            <Outlet />
+          </div>
+        </main>
+        <TabBar />
+      </div>
+    </UpdateProvider>
   )
 }

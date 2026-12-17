@@ -70,6 +70,13 @@ through the API and is kept for one year (at most 50,000 entries).
 - The page reaches that storage through a message channel that exists only on the saved address. The
   Cloudflare login page and any other site don't have it.
 - Only the saved address and the Cloudflare login can open inside the app, over https.
+- The update check reads GitHub's public release list from the app itself, so the page's
+  Content-Security-Policy still allows nothing but the Pi. The page can only ask the app to download
+  a version number: the app builds the link to this project's release APK and hands it to the
+  phone's browser, so a page can't make it open anything else. Android installs the APK only if it
+  is signed with the same key and has a higher version, so a tampered or older APK is refused.
+- Each time the app opens it asks `api.github.com` for the latest release, so GitHub sees the
+  phone's IP address. Nothing else is sent: no account, address, token or device name.
 - Updates must be signed with the project's permanent key. GitHub holds it as encrypted secrets that
   only the signing step and the check before it can read.
 - The app adds no way around the rules above: the Pi still checks the login, the pairing and the PIN.

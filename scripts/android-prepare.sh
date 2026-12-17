@@ -23,7 +23,11 @@ grep -q 'android:allowBackup' "$MANIFEST" ||
 grep -q 'android:windowSoftInputMode' "$MANIFEST" ||
   sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:windowSoftInputMode="adjustResize"|' "$MANIFEST"
 
-for setting in 'android:allowBackup="false"' '@xml/data_extraction_rules' 'android:windowSoftInputMode="adjustResize"'; do
+# Lets the app find the default browser, which downloads updates (see openInBrowser in Bridge.kt).
+grep -q '<queries>' "$MANIFEST" ||
+  sed -i 's|^\(\s*\)<application|\1<queries><intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>\n\1<application|' "$MANIFEST"
+
+for setting in 'android:allowBackup="false"' '@xml/data_extraction_rules' 'android:windowSoftInputMode="adjustResize"' '<queries>'; do
   grep -qF "$setting" "$MANIFEST" || { echo "error: $setting did not reach $MANIFEST" >&2; exit 1; }
 done
 echo "Android project ready: $GEN"

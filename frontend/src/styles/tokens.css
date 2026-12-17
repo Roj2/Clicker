@@ -17,6 +17,8 @@
   --state-unknown-soft: #fbf1dc;
   --danger: #d93a2b;
   --danger-soft: #fdecea;
+  --badge: #d93a2b;
+  --badge-contrast: #ffffff;
   --scrim: rgb(0 0 0 / 0.32);
   --btn-top: #ffffff;
   --btn-bottom: #eceef2;

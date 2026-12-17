@@ -18,6 +18,8 @@
   --color-unknown-soft: var(--state-unknown-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-badge: var(--badge);
+  --color-badge-contrast: var(--badge-contrast);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);

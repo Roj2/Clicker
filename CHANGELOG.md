@@ -6,6 +6,21 @@ All notable changes to Clicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-18
+
+### Added
+
+- The Android app checks GitHub for a newer version when it opens. When one is out, the Settings tab
+  and Settings → About → Software update get a red badge, like on an iPhone; tapping the row checks
+  right away otherwise. The phone's browser downloads the APK and Android installs it over the app,
+  so the pairing stays.
+- Settings → About in the app shows the app's own version next to the Pi's.
+
+### Security
+
+- The Android app's Rust packages are now checked for known vulnerabilities on every push. The first
+  check found two advisories in `serde_json`, fixed by updating it to 1.0.157.
+
 ## [0.2.4] - 2026-12-16
 
 ### Changed
